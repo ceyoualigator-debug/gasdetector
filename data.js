@@ -1,4 +1,4 @@
-/* Verified factual data extracted verbatim from http://xmxsykj.com/ */
+/* Verified factual data extracted verbatim from http://xmxsykj.com/ and scanned certificates */
 window.XSY_DATA = {
   company: {
     name: "厦门市芯世源科技有限公司",
@@ -26,7 +26,7 @@ window.XSY_DATA = {
     introParagraphs: [
       "厦门市芯世源科技有限公司是一家集环保科研、设计、生产、维护、销售和系统集成为一体的综合性高科技企业。在系统集成、软硬件开发和仪器仪表的成套、调试、维护方面有丰富的经验和雄厚的实力，尤其在工业生产、工业废水废气处理和垃圾处理行业的过程控制仪表、水质分析仪表和水质在线监测仪表方面，建立了一支优秀的技术服务团队。",
       "公司业务服务涉及工业生产、仓储、汽车、造船、航天航空、石油石化、钢铁、煤炭、市政、建筑、废水废气治理、环保监测、高校实验室、工业机器人、化工、造纸、电力、工业园区、生物医药、造酒等领域得到了广泛的应用，并得到广大客户的一致认可。",
-      "我们为客户量身个性化订制1000多种不同气体和水质检测需求、不同浓度检测范围、不同功能配置、不同气体组合的气体检测和水质检测产品。涵盖智能型气体传感器模组、多参数环境监测模块、固定式气体泄漏报警器、便携式气体检测仪、水质分析仪、笔式水质检测仪、挥发性有机化合物监测仪、微型环境空气质量监测仪、烟气在线监测系统、环境大数据监测平台，为客户提供多方位、高品质的定制化服务。",
+      "我们为客户量身个性化订制1000多种不同气体和水质检测需求、不同浓度检测范围、不同功能配置、不同气体组合的气体检测和水质检测产品。涵盖智能型气体传感器模组、多参数环境监测模块、固定式气体泄漏报警器、便携式气体检测仪、水质分析仪、笔式水质检测仪、挥发性有机化合物监测仪、微型环境空气质量监测仪、烟气在线监测系统、环境大数据监测平台，为客户提供多方位，高品质的定制化服务。",
       "芯世源科技秉承“致力环保解决各类生产及生态环境问题，为人类社会的环境健康和生产安全而奋斗”的使命，扎根于“安全+环保”，向用户提供更多的优质技术服务和产品，为人类生存环境的改善和产品质量的提高作出更大贡献！"
     ],
     sectors: [
@@ -69,6 +69,13 @@ window.XSY_DATA = {
       w: 900,
       h: 900,
       alt: "N619-401 固定式四合一在线气体检测仪，配声光报警灯",
+      ratedLabel: "出厂默认量程与指标",
+      channels: [
+        { k: "O₂", v: "0–30%VOL" },
+        { k: "H₂S", v: "0–500PPM" },
+        { k: "CO", v: "0–500PPM" },
+        { k: "可燃", v: "0–100%LEL" }
+      ],
       specs: [
         { k: "检测精度", v: "≤±2%F.S" },
         { k: "响应时间", v: "T90 ≤ 20s" },
@@ -87,6 +94,13 @@ window.XSY_DATA = {
       w: 227,
       h: 747,
       alt: "MN19-MT 原位多参数水质分析仪探头",
+      ratedLabel: "典型监测参数（共 9 项）",
+      channels: [
+        { k: "溶解氧", v: "0–20mg/L" },
+        { k: "pH", v: "0–14" },
+        { k: "浊度", v: "0–1000NTU" },
+        { k: "水深", v: "0–100m" }
+      ],
       specs: [
         { k: "同步参数", v: "7 项以上" },
         { k: "防玷污续航", v: "> 8 周" },
@@ -104,10 +118,41 @@ window.XSY_DATA = {
       w: 900,
       h: 900,
       alt: "MA19 泵吸式便携气体检测仪及金属采样探杆",
+      ratedLabel: "核心硬件指标",
+      channels: [
+        { k: "主控", v: "32位 ARM" },
+        { k: "同时检测", v: "≤ 6 种气体" },
+        { k: "线性误差", v: "≤±1%" },
+        { k: "重复性", v: "≤±1%" }
+      ],
       specs: [
-        { k: "同时检测", v: "最多 6 种气体" },
+        { k: "检测精度", v: "≤±3%" },
         { k: "响应时间", v: "T90 ≤ 20s" },
         { k: "电池容量", v: "3.6V 1800mA" }
+      ]
+    },
+    {
+      id: "hero-tcj",
+      productId: "pro-46",
+      badge: "车间粉尘在线监测",
+      title: "车间粉尘检测仪",
+      model: "NM19/TCJ",
+      imgBase: "assets/img/prod-46-workshop-dust",
+      imgExt: "jpg",
+      w: 800,
+      h: 800,
+      alt: "NM19/TCJ 车间专用粉尘浓度检测仪 Exd 隔爆箱体",
+      ratedLabel: "核心监测指标",
+      channels: [
+        { k: "原理", v: "交流静电法" },
+        { k: "粒径", v: "0–200μm" },
+        { k: "开关量", v: "4 路继电器" },
+        { k: "防护", v: "IP65" }
+      ],
+      specs: [
+        { k: "通讯输出", v: "RS485 / 4-20mA" },
+        { k: "工作电源", v: "24VDC" },
+        { k: "工作温度", v: "-25℃～85℃" }
       ]
     }
   ],
@@ -127,6 +172,10 @@ window.XSY_DATA = {
       subcategory: "多合一在线式气体检测仪",
       name: "在线式多合一气体检测仪",
       model: "N619-401",
+      deployment: "fixed",
+      deploymentLabel: "在线固定",
+      medium: "gas",
+      wizardTags: ["explosion", "multi", "outdoor", "remote"],
       imgBase: "assets/img/prod-56-fixed-4in1",
       imgExt: "png",
       w: 900,
@@ -134,6 +183,16 @@ window.XSY_DATA = {
       alt: "N619-401 在线式多合一气体检测仪实物图",
       summary: "24 小时连续在线监测多种气体浓度与温湿度，2.5 寸彩屏显示，支持红外遥控免开盖操作。",
       highlights: ["≤±2%F.S", "T90 ≤ 20s", "IP66"],
+      matrix: {
+        range: "O₂/H₂S/CO/Ex（4～6 气定制）",
+        accuracy: "≤±2%F.S",
+        response: "T90 ≤ 20s",
+        protection: "IP66",
+        output: "RS485 / 选配 4–20mA·无线",
+        power: "12–30V（选配 220V）",
+        size: "210×170×85mm / 1.8kg",
+        ex: "本安防爆设计（N619 系列 CNEx22.5122X）"
+      },
       description: "N619-401 固定式四合一气体检测仪应用于现场多种气体浓度 24 小时连续在线监测及温湿度的测量，现场显示浓度和超标声光报警，远程数据传输。采用 2.5 寸高清彩屏实时显示浓度，根据不同的检测气体选用电化学、红外、催化燃烧、热导、PID 光离子原理的气体传感器及瑞士高精度电容式数字温湿度传感器。",
       features: [
         "本安电路设计，防爆认证，二级防雷、防静电，抗高强度脉冲浪涌电流冲击，防反接设计。",
@@ -167,6 +226,10 @@ window.XSY_DATA = {
       subcategory: "单一便携式气体检测仪",
       name: "单一便携式气体检测仪",
       model: "MA19",
+      deployment: "portable",
+      deploymentLabel: "便携移动",
+      medium: "gas",
+      wizardTags: ["multi", "portable"],
       imgBase: "assets/img/prod-54-portable-single",
       imgExt: "jpg",
       w: 900,
@@ -174,6 +237,16 @@ window.XSY_DATA = {
       alt: "MA19 泵吸式便携气体检测仪实物图及采样探杆",
       summary: "泵吸式连续监测，EFM 超低功耗 32 位 ARM 架构，最多支持六种气体同时检测。",
       highlights: ["≤±3% 精度", "T90 ≤ 20s", "最多 6 气"],
+      matrix: {
+        range: "按现场定制（最多 6 气）",
+        accuracy: "≤±3%",
+        response: "T90 ≤ 20s",
+        protection: "便携泵吸式",
+        output: "USB（充电与通讯）",
+        power: "DC3.6V / 1800mA",
+        size: "便携机身 + 采样探杆",
+        ex: "声光/振动/视觉报警"
+      },
       description: "MA19 泵吸式便携气体检测仪是一种可连续监测气体的检测设备，应用了 EFM 超低功耗 32 位 ARM，传感器采用进口固态电化学原理传感器，并运用两级高精度低温漂放大器和高稳定电源处理电路，保障仪表检测快速、测量精确、稳定、重复性好。",
       features: [
         "支持电化学、红外 NDIR、PID 光离子、催化燃烧多种检测原理。",
@@ -205,6 +278,10 @@ window.XSY_DATA = {
       subcategory: "定制气体检测方案",
       name: "扩散式气体检测仪",
       model: "MA19-201",
+      deployment: "portable",
+      deploymentLabel: "便携移动",
+      medium: "gas",
+      wizardTags: ["explosion", "multi", "outdoor"],
       imgBase: "assets/img/prod-57-diffusion",
       imgExt: "jpg",
       w: 800,
@@ -212,6 +289,16 @@ window.XSY_DATA = {
       alt: "MA19-201 扩散式气体检测仪及便携铝箱",
       summary: "自然扩散式检测，本安防爆 Exia IIC T4 Ga，IP66 防护，支持 OEM/ODM 定制。",
       highlights: ["Exia IIC T4 Ga", "IP66", "待机 >8h"],
+      matrix: {
+        range: "CO/H₂S/O₂/Ex 或单气",
+        accuracy: "≤±3%F.S",
+        response: "T90 ≤ 30s",
+        protection: "IP66",
+        output: "报警记录 / 选配远程",
+        power: "DC3.7V / 2000mAh (>8h)",
+        size: "130×60×45mm",
+        ex: "Exia IIC T4 Ga"
+      },
       description: "MA19-201 系列扩散式气体检测仪采用大规模集成电路技术及专有数字模拟混合通讯技术设计，自然扩散方式检测气体，外壳采用高强度工程材料，适用于工业现场安全监测。",
       features: [
         "采用进口传感器，支持复合气体（CO、H₂S、O₂、Ex）或任意单一气体。",
@@ -241,6 +328,10 @@ window.XSY_DATA = {
       subcategory: "报警控制主机",
       name: "报警控制主机",
       model: "MN19-108",
+      deployment: "fixed",
+      deploymentLabel: "系统集成",
+      medium: "control",
+      wizardTags: ["multi", "remote"],
       imgBase: "assets/img/prod-48-controller",
       imgExt: "jpg",
       w: 800,
@@ -248,6 +339,16 @@ window.XSY_DATA = {
       alt: "MN19-108 气体控制报警器主机，配 7 寸触摸彩屏",
       summary: "7 寸 TFT 真彩触摸屏 + 工业 PLC，最多接入 32 路 RS485 + 16 路 4-20mA 设备。",
       highlights: ["32路485+16路模拟", "8路干接点", "7寸触控屏"],
+      matrix: {
+        range: "32路 RS485 + 16路 4-20mA",
+        accuracy: "Cortex A8 600MHz",
+        response: "实时/历史趋势图",
+        protection: "壁挂机箱（带锁）",
+        output: "8 路无源干接点 + U 盘导出",
+        power: "工业 PLC 控制器",
+        size: "7 寸 TFT 26万真彩触屏",
+        ex: "密码权限 / 4 种报警设置"
+      },
       description: "MN19-108 报警器主机采用 7 寸 TFT LCD 26 万真彩显示屏与工业 PLC 控制器组成，四线电阻式触摸板，配置 Cortex A8 处理器（600MHz）及内置 128M Flash，支持历史数据与报警记录查询及 U 盘导出。",
       features: [
         "密码登录与密码修改，防止不相关人员误操作。",
@@ -273,11 +374,25 @@ window.XSY_DATA = {
       subcategory: "预处理检测系统",
       name: "预处理监测系统",
       model: "MN-3000-Q",
+      deployment: "fixed",
+      deploymentLabel: "系统集成",
+      medium: "control",
+      wizardTags: ["high-temp", "outdoor", "explosion"],
       imgBase: "assets/img/prod-58-pretreat",
       imgExt: "jpg",
       w: 900,
       h: 900,
       alt: "MN-3000-Q 高温气体预处理监测系统柜体",
+      matrix: {
+        range: "-40～200℃（最高 1300℃）",
+        accuracy: "出口恒定 25℃ / 70%RH",
+        response: "采样 4L/min（≥40–70m）",
+        protection: "IP65（防爆外箱选配）",
+        output: "三级除尘除油干燥 + 自动排水",
+        power: "220VAC / 50Hz / 200W",
+        size: "695×600×200mm",
+        ex: "防爆外箱选配"
+      },
       diagram: {
         imgBase: "assets/img/prod-58-alt",
         imgExt: "jpg",
@@ -315,6 +430,10 @@ window.XSY_DATA = {
       subcategory: "传感器模组",
       name: "传感器模组",
       model: "定制模组",
+      deployment: "fixed",
+      deploymentLabel: "系统集成",
+      medium: "gas",
+      wizardTags: ["remote"],
       imgBase: "assets/img/prod-55-sensor",
       imgExt: "png",
       w: 600,
@@ -322,6 +441,16 @@ window.XSY_DATA = {
       alt: "智能型气体传感器模组电路板与金属探头",
       summary: "智能型气体传感器模组，支持 1000+ 种气体检测需求与 RS485/模拟信号定制集成。",
       highlights: ["RS485 接口", "可定制气体", "OEM/系统集成"],
+      matrix: {
+        range: "按目标气体与量程定制",
+        accuracy: "详询销售工程师",
+        response: "详询销售工程师",
+        protection: "板级 OEM 模组",
+        output: "PCB 标示 RS485（B-/A+）",
+        power: "PCB 标示电源（V+/V-）",
+        size: "定制结构",
+        ex: "设备配套集成"
+      },
       description: "厦门市芯世源科技有限公司提供的智能型气体传感器模组（原官网详情页仅展示产品多角度实物图，未列明独立型号参数表）。支持按目标气体、浓度量程与输出接口进行个性化定制与设备配套集成。",
       features: [
         "适用于多参数环境监测模块、固定式/便携式检测仪及第三方设备配套集成。",
@@ -341,6 +470,10 @@ window.XSY_DATA = {
       subcategory: "车间粉尘检测仪",
       name: "车间粉尘检测仪",
       model: "NM19/TCJ",
+      deployment: "fixed",
+      deploymentLabel: "在线固定",
+      medium: "dust",
+      wizardTags: ["explosion", "remote", "outdoor"],
       imgBase: "assets/img/prod-46-workshop-dust",
       imgExt: "jpg",
       w: 800,
@@ -348,6 +481,16 @@ window.XSY_DATA = {
       alt: "NM19/TCJ 车间专用粉尘浓度检测仪 Exd 隔爆箱体",
       summary: "交流静电电荷法在线监测，自带数显与声光报警，4 路开关量联动风机或雾炮。",
       highlights: ["0–200μm", "4–20mA+RS485", "IP65"],
+      matrix: {
+        range: "0–100/200/1000mg/m³…50g/m³",
+        accuracy: "电荷法 / 免维护传感器",
+        response: "实时在线监测",
+        protection: "IP65",
+        output: "4–20mA + RS485 + 4路开关量",
+        power: "24VDC（±10%）3A",
+        size: "230×230×130mm",
+        ex: "箱体印有 Exd 标识"
+      },
       description: "NM19/TCJ 车间专用粉尘浓度检测仪采用交流静电测量技术（电荷法），通过感应空气中粉尘粒子所携带的微弱电荷，实现粉尘浓度实时在线监控。传感器免维护，广泛应用于金属制造、建材加工、谷物加工、粮食仓储、水泥制造、石油化工等行业。",
       features: [
         "实时在线监测粉尘浓度，自带显示屏数据直读，可设本地报警值触发声光报警。",
@@ -375,6 +518,10 @@ window.XSY_DATA = {
       subcategory: "管道式粉尘检测仪",
       name: "管道式粉尘检测仪",
       model: "NM19-TGD",
+      deployment: "fixed",
+      deploymentLabel: "在线固定",
+      medium: "dust",
+      wizardTags: ["high-temp", "outdoor", "remote"],
       imgBase: "assets/img/prod-47-duct-dust",
       imgExt: "jpg",
       w: 750,
@@ -382,6 +529,16 @@ window.XSY_DATA = {
       alt: "NM19-TGD 一体式管道粉尘浓度检测仪探针",
       summary: "一体式交流耦合探针，免维护免清理，最高支持 800℃ 高温烟道连续粉尘监测。",
       highlights: ["0.1–200μm", "IP66/NEMA4", "最高 800℃"],
+      matrix: {
+        range: "0–50 / 100 / 1000mg/m³",
+        accuracy: "漂移 <1%/年",
+        response: "实时连续排放监测",
+        protection: "IP66 / NEMA4",
+        output: "二线制 4–20mA（电气隔离）",
+        power: "15V–32VDC",
+        size: "探针 400 / 800mm（管道 0.1–4m）",
+        ex: "耐温最高 800℃（选配）"
+      },
       description: "NM19-TGD 粉尘浓度检测仪采用交流耦合与交流静电测量技术，一体式设计集成传感器与变送器，实时在线监测排放量（mg/sec）或排放浓度（mg/m³）。广泛应用于电力、冶金、水泥、制药、化工、食品制造、TRT 发电及锅炉烟尘监测。",
       features: [
         "电荷感应技术灵敏度高，免维护免清理，滤波消除 50/60Hz 音频及谐波干扰。",
@@ -408,6 +565,10 @@ window.XSY_DATA = {
       subcategory: "便携式粉尘检测仪",
       name: "便携式粉尘检测仪",
       model: "MA19/TF/BOS",
+      deployment: "portable",
+      deploymentLabel: "便携移动",
+      medium: "dust",
+      wizardTags: ["outdoor"],
       imgBase: "assets/img/prod-9-portable-dust",
       imgExt: "jpg",
       w: 800,
@@ -415,6 +576,16 @@ window.XSY_DATA = {
       alt: "MA19/TF/BOS 便携式粉尘浓度检测仪实物图（铭牌标注厦门市芯世源科技有限公司）",
       summary: "交流静电测量，数据直读，IP65 防护，充电电池连续工作 6 小时。",
       highlights: ["数据直读", "续航 6h", "IP65"],
+      matrix: {
+        range: "0–100 / 500 / 1000mg/m³",
+        accuracy: "交流静电测量法",
+        response: "数据直读",
+        protection: "IP65",
+        output: "机载显示屏直读",
+        power: "充电电池（续航 6h）",
+        size: "250×185×90mm",
+        ex: "铭牌示例量程 0–5000mg/m³"
+      },
       description: "MA19/TF/BOS 便携式粉尘浓度检测仪采用交流静电测量技术，携带方便、操作简单、数据直读，适用于生产车间、隧道、施工工地、食品制造加工、金属加工、仓库、堆料场、皮带及风力送料等产生粉尘扬尘的作业环境。（注：原官网页面标题误写为“便捷式”，设备铭牌及分类均为“便携式”。）",
       features: [
         "交流静电测量技术，实时将粒子微弱电荷转换为粉尘浓度直读值。",
@@ -440,6 +611,10 @@ window.XSY_DATA = {
       subcategory: "海洋水质监测",
       name: "原位多参数水质分析仪",
       model: "MN19-MT",
+      deployment: "fixed",
+      deploymentLabel: "原位浸没",
+      medium: "water",
+      wizardTags: ["anti-bio", "multi", "outdoor", "remote"],
       imgBase: "assets/img/prod-210-water",
       imgExt: "png",
       onlyOrig: true,
@@ -448,6 +623,16 @@ window.XSY_DATA = {
       alt: "MN19-MT 原位多参数水质分析仪黑色防水探头",
       summary: "同时监测温度、DO、pH、电导、浊度、叶绿素a、蓝绿藻、ORP、水深，野外防玷污 >8 周。",
       highlights: ["9 项参数", "防玷污 >8 周", "12V ≤5W"],
+      matrix: {
+        range: "9 项水质与水深参数",
+        accuracy: "MTBF ≥ 720h/次",
+        response: "<30s（DO <120s）",
+        protection: "直接投放入水（耐压外壳）",
+        output: "RS485 / RS232 + 无线蓝牙",
+        power: "12V DC / ≤5W（自带电池）",
+        size: "Φ110mm×780mm / 3kg",
+        ex: "防生物附着 >8 周"
+      },
       description: "MN19-MT 水质多参数分析仪基于光学与电化学原理，用于海洋、湖泊、河流、地下水等长期稳定监测，独特防生物附着设计保证野外连续监测 8 周以上，支持无线蓝牙与电脑或手持操控器通讯。适用于海洋浮标、渔排基、湖泊水库、养殖网箱、养殖工船、海洋风电等领域。",
       features: [
         "集成度高：可同时监测 7 项以上水质指标，主机自动识别探头。",
@@ -479,6 +664,74 @@ window.XSY_DATA = {
     }
   ],
 
+  architectureNodes: [
+    {
+      id: "node-sensor",
+      layer: "01 现场感知层",
+      title: "传感器模组与探头",
+      models: "定制传感器模组 · MN19-MT",
+      summary: "面向气体、颗粒物与水体直接采集原始信号。智能气体传感器模组提供 RS485（B-/A+）与电源端子；MN19-MT 原位探头自动识别多参数传感器并直接投放于海洋/湖库水体。",
+      points: [
+        "1000+ 种气体与水质检测需求定制组合",
+        "MN19-MT：9 项指标参数，防生物附着 >8 周",
+        "支持电化学、NDIR 红外、PID、催化燃烧与光学荧光法"
+      ],
+      productId: "pro-210"
+    },
+    {
+      id: "node-pretreat",
+      layer: "02 调理与预处理层",
+      title: "高温高湿样气预处理",
+      models: "MN-3000-Q",
+      summary: "针对锅炉、窑炉、焚烧炉等恶劣烟气工况，在进入气体分析仪前自动完成降温、冷凝除水与三级除尘除油干燥，保护传感器稳定运行。",
+      points: [
+        "采样温度标准 -40～+200℃，选配最高 1300℃",
+        "处理后恒定 25℃ / 70%RH（可设定/自动）",
+        "采样距离标准 40m，选配真空泵 >70m；IP65 防水"
+      ],
+      productId: "pro-58"
+    },
+    {
+      id: "node-field",
+      layer: "02 在线监测终端",
+      title: "固定式与便携检测仪",
+      models: "N619-401 · NM19/TCJ · NM19-TGD · MA19",
+      summary: "现场浓度直读与声光报警，同时输出标准工业信号。固定式机型支持 24 小时连续运行；便携泵吸/扩散/粉尘机型满足巡检与受限空间排查。",
+      points: [
+        "N619-401：精度 ≤±2%F.S，T90 ≤ 20s，IP66，红外遥控",
+        "NM19/TCJ & TGD：交流静电电荷法，车间/烟道免维护",
+        "MA19 / MA19-201：便携多气检测，Exia IIC T4 Ga（201型）"
+      ],
+      productId: "pro-56"
+    },
+    {
+      id: "node-ctrl",
+      layer: "03 报警控制中心",
+      title: "PLC 报警控制主机",
+      models: "MN19-108",
+      summary: "作为现场监测网络的中控枢纽，汇总多路 RS485 与模拟量信号，提供真彩触控趋势曲线、历史报警记录、权限密码与 U 盘导出。",
+      points: [
+        "最多接入 32 路 RS485 + 16 路 4–20mA 设备",
+        "7 寸 TFT 26 万真彩触控屏，Cortex A8 600MHz",
+        "自带 8 路无源干接点输出，可扩展继电器模块"
+      ],
+      productId: "pro-48"
+    },
+    {
+      id: "node-link",
+      layer: "04 执行联动与平台",
+      title: "安全联动与大数据平台",
+      models: "风机 · 雾炮 · 喷淋 · 切断阀 · 无线传输",
+      summary: "超标报警信号既可驱动现场执行设备及时处置风险，也可通过 RS485 / 模拟量 / 无线传输汇总至环境大数据监测平台，实现远程预警与台账追溯。",
+      points: [
+        "冷链氨气案例：联动喷淋系统与切断阀门",
+        "车间粉尘机型：4 路开关量联动风机、雾炮或电磁阀",
+        "原官网简介所述：仪器配套环境大数据监测平台"
+      ],
+      caseId: "case-12"
+    }
+  ],
+
   waterSubcategories: [
     { name: "便携式水质检测仪", url: "http://xmxsykj.com/index.php/bianxieshiduocanshushuizhijianceyi/" },
     { name: "在线式水质检测仪", url: "http://xmxsykj.com/index.php/zaixianshishuizhijianceyi/" },
@@ -505,9 +758,20 @@ window.XSY_DATA = {
     "冷媒与综合指标": ["冷媒", "氟利昂", "挥发性有机物", "VOC", "恶臭", "四合一"]
   },
 
+  caseFilters: [
+    { id: "all", label: "全部行业" },
+    { id: "gas", label: "气体与危化" },
+    { id: "dust", label: "粉尘监测" },
+    { id: "special", label: "低温与特种" },
+    { id: "municipal", label: "大气与市政" }
+  ],
+
   cases: [
     {
       id: "case-10",
+      group: "gas",
+      groupLabel: "气体与危化",
+      featured: true,
       title: "石油、石化行业",
       shortTitle: "石油石化",
       imgBase: "assets/img/case-petrochem",
@@ -526,6 +790,9 @@ window.XSY_DATA = {
     },
     {
       id: "case-11",
+      group: "municipal",
+      groupLabel: "大气与市政",
+      featured: true,
       title: "无人机大气监测环境",
       shortTitle: "无人机大气",
       imgBase: "assets/img/case-drone",
@@ -543,6 +810,8 @@ window.XSY_DATA = {
     },
     {
       id: "case-12",
+      group: "special",
+      groupLabel: "低温与特种",
       title: "食品厂冷链行业",
       shortTitle: "食品冷链",
       imgBase: "assets/img/case-coldchain",
@@ -560,6 +829,8 @@ window.XSY_DATA = {
     },
     {
       id: "case-13",
+      group: "gas",
+      groupLabel: "气体与危化",
       title: "粮仓熏蒸气体监测",
       shortTitle: "粮仓熏蒸",
       imgBase: "assets/img/case-grain",
@@ -577,6 +848,8 @@ window.XSY_DATA = {
     },
     {
       id: "case-14",
+      group: "dust",
+      groupLabel: "粉尘监测",
       title: "车间粉尘危害以及检测案例",
       shortTitle: "车间粉尘",
       imgBase: "assets/img/case-dust",
@@ -594,6 +867,8 @@ window.XSY_DATA = {
     },
     {
       id: "case-174",
+      group: "municipal",
+      groupLabel: "大气与市政",
       title: "污水厂处理",
       shortTitle: "污水厂",
       imgBase: "assets/img/case-sewage",
@@ -610,6 +885,8 @@ window.XSY_DATA = {
     },
     {
       id: "case-175",
+      group: "special",
+      groupLabel: "低温与特种",
       title: "航空航天",
       shortTitle: "航空航天",
       imgBase: "assets/img/case-aerospace",
@@ -626,6 +903,8 @@ window.XSY_DATA = {
     },
     {
       id: "case-176",
+      group: "municipal",
+      groupLabel: "大气与市政",
       title: "地下管廊",
       shortTitle: "地下管廊",
       imgBase: "assets/img/case-tunnel",
@@ -642,6 +921,8 @@ window.XSY_DATA = {
     },
     {
       id: "case-178",
+      group: "dust",
+      groupLabel: "粉尘监测",
       title: "仓储行业",
       shortTitle: "仓储行业",
       imgBase: "assets/img/case-warehouse",
@@ -698,6 +979,8 @@ window.XSY_DATA = {
       url: "http://xmxsykj.com/index.php/about/37.html"
     }
   ],
+
+  solutionTags: ["全部", "水质监测", "海洋观测", "废气 VOC", "智慧市政", "污水监测"],
 
   solutions: [
     { date: "2023-11-27", tag: "海洋观测", title: "海上平台防灾减灾综合观测系统", url: "http://xmxsykj.com/index.php/jiejuefangan/211.html" },

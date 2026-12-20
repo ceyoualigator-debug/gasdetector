@@ -14,10 +14,10 @@ Then open `http://127.0.0.1:8765/` (or open `index.html` directly in a browser).
 
 ## Structure
 
-- `index.html` — Semantic HTML5 page with native `<dialog>` modals, `<search>`, `<details>` disclosures, and `[popover]` menus.
-- `styles.css` — Responsive design system using CSS Grid, logical properties, `clamp()` typography, scroll-snap carousel, and `:user-invalid`/`:user-valid` validation states.
-- `data.js` — Verified catalog data extracted from the original site: 10 products (including the `MN19-MT` 9-parameter water quality table extracted from the original PNG spec image), 45 detectable gases, 16 water-quality subcategories, 9 industry cases, 2 scanned certificates, 10 solutions, and 10 news/selection articles.
-- `app.js` — Client-side rendering, adaptive header fitting, carousel controls, category filter tabs, instant search, lightbox/detail dialogs, copy helpers, scrollspy, and accessible inquiry form handling.
+- `index.html` — Semantic HTML5 page featuring an Obsidian Metrology hero, Bento portfolio atlas, `⌘K` command palette, 3-step selector wizard, side-by-side comparison modal, master specs matrix, interactive SVG signal topology, native `<dialog>` modals, `<search>`, `<details>` disclosures, and `[popover]` menus.
+- `styles.css` — 2027 Obsidian × Porcelain Bento design system using CSS Grid, container queries, logical properties, `clamp()` typography, scroll-progress & view-timeline reveals, scroll-snap carousel, and `:user-invalid`/`:user-valid` validation states.
+- `data.js` — Verified catalog data extracted from the original site: 10 products (including the `MN19-MT` 9-parameter water quality table extracted from the original PNG spec image), 44 detectable gases, 16 water-quality subcategories, 9 industry cases, 2 scanned certificates, 10 solutions, and 10 news/selection articles.
+- `app.js` — Client-side rendering, adaptive header fitting, 4-slide hero exhibit carousel, 3-step model selector wizard, up-to-3-model comparison engine, `⌘K` command palette, live gas/case/solution filters, interactive system topology inspector, lightbox/detail dialogs, copy helpers, scrollspy, and accessible inquiry form handling.
 - `assets/img/` — Optimized WebP + PNG/JPG assets (`logo.png`, `qr-wechat.png`, real product photos, both certificate scans, 4 authentic industry case photos, and 5 replacement documentary scene images for cases where the original site had unrelated template stock photos).
 
 ## Notes
