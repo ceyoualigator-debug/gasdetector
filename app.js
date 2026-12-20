@@ -1,6 +1,9 @@
-(() => {
+(window.XSY_I18N?.ready || Promise.resolve()).then(() => {
   "use strict";
 
+  const IS_EN = Boolean(window.XSY_I18N?.isEn);
+  const T = (zh, en) => (IS_EN ? en : zh);
+  const ALL_LABEL = T("全部", "All");
   const DATA = window.XSY_DATA;
   const DB = window.XSY_DB || { solutionsFull: [], casesFull: {}, newsAll: [], productVariants: [] };
   if (!DATA) return;
@@ -43,7 +46,7 @@
     toastTimer = window.setTimeout(() => toastEl.classList.remove("is-show"), 2600);
   }
 
-  async function copyText(text, successMsg = "已复制到剪贴板") {
+  async function copyText(text, successMsg = T("已复制到剪贴板", "Copied to clipboard")) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
@@ -58,7 +61,7 @@
     document.body.append(ta);
     ta.select();
     try { document.execCommand("copy"); showToast(successMsg); }
-    catch { showToast("复制失败，请手动选中复制"); }
+    catch { showToast(T("复制失败，请手动选中复制", "Copy failed — please select and copy manually")); }
     ta.remove();
   }
 
@@ -75,9 +78,10 @@
     return lines.map((line) => {
       const clean = line.trim();
       const isHeading =
-        (clean.startsWith("[") && clean.endsWith("]") && clean.length <= 24) ||
+        (clean.startsWith("[") && clean.endsWith("]") && clean.length <= 36) ||
         (/^([一二三四五六七八九十]+、|第[一二三四五六七八九十]+章|\d+\.\s*[\u4e00-\u9fa5]{2,14}$)/.test(clean) && clean.length <= 26) ||
-        (clean.endsWith("：") && clean.length <= 18);
+        (IS_EN && /^\d+\.\s*[A-Z][^.?!;]{2,48}$/.test(clean)) ||
+        ((clean.endsWith("：") && clean.length <= 18) || (IS_EN && clean.endsWith(":") && clean.length <= 40));
       return isHeading ? `<h2>${esc(clean.replace(/^\[|\]$/g, ""))}</h2>` : `<p>${esc(clean)}</p>`;
     }).join("");
   }
@@ -196,34 +200,34 @@
     document.querySelectorAll("[data-toggle-compare]").forEach((btn) => {
       const inList = compareIds.includes(btn.dataset.toggleCompare);
       btn.setAttribute("aria-pressed", inList ? "true" : "false");
-      if (btn.classList.contains("compare-toggle")) btn.textContent = inList ? "✓ 已对比" : "+ 对比";
-      else if (btn.dataset.cmpLabel) btn.textContent = inList ? "✓ 已加入对比" : btn.dataset.cmpLabel;
-      else btn.textContent = inList ? "已选对比" : "+ 对比";
+      if (btn.classList.contains("compare-toggle")) btn.textContent = inList ? T("✓ 已对比", "✓ Added") : T("+ 对比", "+ Compare");
+      else if (btn.dataset.cmpLabel) btn.textContent = inList ? T("✓ 已加入对比", "✓ Added") : btn.dataset.cmpLabel;
+      else btn.textContent = inList ? T("已选对比", "✓ Added") : T("+ 对比", "+ Compare");
     });
     document.querySelectorAll(".product-card").forEach((card) => card.classList.toggle("is-compared", compareIds.includes(card.dataset.prodId)));
     const pdCmpBtn = document.getElementById("pd-compare-btn");
     if (pdCmpBtn && activeProductModalId) {
-      pdCmpBtn.textContent = compareIds.includes(activeProductModalId) ? "✓ 已加入对比" : "+ 加入对比";
+      pdCmpBtn.textContent = compareIds.includes(activeProductModalId) ? T("✓ 已加入对比", "✓ Added") : T("+ 加入对比", "+ Compare");
     }
     if (!compareDock || !comparePills) return;
     compareDock.hidden = compareIds.length === 0;
     comparePills.innerHTML = compareIds.map((id) => {
       const p = DATA.products.find((item) => item.id === id);
-      return p ? `<span class="compare-dock-pill">${esc(p.model)} <button type="button" data-remove-compare="${esc(id)}" aria-label="移除 ${esc(p.model)}">×</button></span>` : "";
+      return p ? `<span class="compare-dock-pill">${esc(p.model)} <button type="button" data-remove-compare="${esc(id)}" aria-label="${T("移除", "Remove")} ${esc(p.model)}">×</button></span>` : "";
     }).join("");
     const openBtn = document.getElementById("open-compare-btn");
-    if (openBtn) openBtn.textContent = `并排对比（${compareIds.length}/${MAX_COMPARE}）`;
+    if (openBtn) openBtn.textContent = IS_EN ? `Compare (${compareIds.length}/${MAX_COMPARE})` : `并排对比（${compareIds.length}/${MAX_COMPARE}）`;
   }
 
   function toggleCompare(id) {
     const idx = compareIds.indexOf(id);
     if (idx !== -1) {
       compareIds.splice(idx, 1);
-      showToast("已移出对比栏");
+      showToast(T("已移出对比栏", "Removed from comparison"));
     } else {
-      if (compareIds.length >= MAX_COMPARE) { showToast(`最多同时对比 ${MAX_COMPARE} 款型号`); return; }
+      if (compareIds.length >= MAX_COMPARE) { showToast(IS_EN ? `Compare up to ${MAX_COMPARE} models at once` : `最多同时对比 ${MAX_COMPARE} 款型号`); return; }
       compareIds.push(id);
-      showToast(`已加入对比（${compareIds.length}/${MAX_COMPARE}）`);
+      showToast(IS_EN ? `Added to compare (${compareIds.length}/${MAX_COMPARE})` : `已加入对比（${compareIds.length}/${MAX_COMPARE}）`);
     }
     saveCompare();
     syncCompareUI();
@@ -238,7 +242,7 @@
       titleInput.dispatchEvent(new Event("input", { bubbles: true }));
       if (contentInput && bodyText) contentInput.value = bodyText;
       window.setTimeout(() => titleInput.focus({ preventScroll: true }), 260);
-      showToast("已为您填入咨询内容");
+      showToast(T("已为您填入咨询内容", "Inquiry subject pre-filled"));
       return;
     }
     const params = new URLSearchParams({ subject });
@@ -250,24 +254,24 @@
     if (!compareIds.length || !compareDialog) return;
     const selected = compareIds.map((id) => DATA.products.find((p) => p.id === id)).filter(Boolean);
     const rows = [
-      ["类别", (p) => p.categoryLabel],
-      ["部署方式", (p) => p.deploymentLabel],
-      ["量程或通道", (p) => p.matrix.range],
-      ["精度 / 漂移", (p) => p.matrix.accuracy],
-      ["响应 / 采样", (p) => p.matrix.response],
-      ["防护等级", (p) => p.matrix.protection],
-      ["信号输出", (p) => p.matrix.output],
-      ["供电功耗", (p) => p.matrix.power],
-      ["外形尺寸", (p) => p.matrix.size],
-      ["防爆 / 特点备注", (p) => p.matrix.ex]
+      [T("类别", "Category"), (p) => p.categoryLabel],
+      [T("部署方式", "Deployment"), (p) => p.deploymentLabel],
+      [T("量程或通道", "Range / Channels"), (p) => p.matrix.range],
+      [T("精度 / 漂移", "Accuracy / Drift"), (p) => p.matrix.accuracy],
+      [T("响应 / 采样", "Response / Sampling"), (p) => p.matrix.response],
+      [T("防护等级", "Ingress Rating"), (p) => p.matrix.protection],
+      [T("信号输出", "Signal Output"), (p) => p.matrix.output],
+      [T("供电功耗", "Power"), (p) => p.matrix.power],
+      [T("外形尺寸", "Dimensions"), (p) => p.matrix.size],
+      [T("防爆 / 特点备注", "Ex / Notes"), (p) => p.matrix.ex]
     ];
     document.getElementById("compare-dialog-body").innerHTML = `
       <div class="table-scroll">
         <table class="spec-table">
-          <caption>所选 ${selected.length} 款型号关键参数横向对照</caption>
-          <thead><tr><th scope="col">对比项</th>${selected.map((p) => `<th scope="col"><a href="product.html?id=${esc(p.id)}" style="color:#fff;">${esc(p.name)}</a><br><span class="mono" style="color:#7dd3fc;font-weight:500;">${esc(p.model)}</span></th>`).join("")}</tr></thead>
+          <caption>${IS_EN ? `Side-by-side specifications for ${selected.length} selected model(s)` : `所选 ${selected.length} 款型号关键参数横向对照`}</caption>
+          <thead><tr><th scope="col">${T("对比项", "Parameter")}</th>${selected.map((p) => `<th scope="col"><a href="product.html?id=${esc(p.id)}" style="color:#fff;">${esc(p.name)}</a><br><span class="mono" style="color:#7dd3fc;font-weight:500;">${esc(p.model)}</span></th>`).join("")}</tr></thead>
           <tbody>
-            <tr><th scope="row">实物外观</th>${selected.map((p) => `<td><div style="block-size:96px;display:flex;align-items:center;justify-content:center;background:var(--studio);border-radius:8px;padding:6px;">${pictureHTML(p, { lazy: false, attrs: 'style="max-block-size:84px;inline-size:auto;object-fit:contain;mix-blend-mode:multiply;"' })}</div></td>`).join("")}</tr>
+            <tr><th scope="row">${T("实物外观", "Photo")}</th>${selected.map((p) => `<td><div style="block-size:96px;display:flex;align-items:center;justify-content:center;background:var(--studio);border-radius:8px;padding:6px;">${pictureHTML(p, { lazy: false, attrs: 'style="max-block-size:84px;inline-size:auto;object-fit:contain;mix-blend-mode:multiply;"' })}</div></td>`).join("")}</tr>
             ${rows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${selected.map((p) => `<td>${esc(fn(p))}</td>`).join("")}</tr>`).join("")}
           </tbody>
         </table>
@@ -275,7 +279,7 @@
     `;
     document.getElementById("compare-inquire-btn").onclick = () => {
       compareDialog.close();
-      goInquiry(`批量对比询价：${selected.map((p) => p.model).join(" / ")}`, `关注对比型号：${selected.map((p) => `${p.name}（${p.model}）`).join("、")}\n请提供选型建议与报价。`);
+      goInquiry(IS_EN ? `Batch Quote: ${selected.map((p) => p.model).join(" / ")}` : `批量对比询价：${selected.map((p) => p.model).join(" / ")}`, IS_EN ? `Compared models: ${selected.map((p) => `${p.name} (${p.model})`).join(", ")}\nPlease share selection guidance and pricing.` : `关注对比型号：${selected.map((p) => `${p.name}（${p.model}）`).join("、")}\n请提供选型建议与报价。`);
     };
     compareDialog.showModal();
   }
@@ -285,7 +289,7 @@
     compareIds = [];
     saveCompare();
     syncCompareUI();
-    showToast("已清空对比栏");
+    showToast(T("已清空对比栏", "Comparison cleared"));
   });
 
   /* ------------------------------------------------------------------------
@@ -309,16 +313,16 @@
     const origLink = document.getElementById("pd-orig-link");
     origLink.href = `product.html?id=${encodeURIComponent(p.id)}`;
     origLink.removeAttribute("target");
-    origLink.textContent = "打开独立详情页 →";
+    origLink.textContent = T("打开独立详情页 →", "Open Full Page →");
     document.getElementById("pd-compare-btn").onclick = () => toggleCompare(p.id);
     document.getElementById("pd-inquire-btn").onclick = () => {
       productDialog.close();
-      goInquiry(`咨询 ${p.name}（${p.model}）`);
+      goInquiry(IS_EN ? `Inquiry: ${p.name} (${p.model})` : `咨询 ${p.name}（${p.model}）`);
     };
     syncCompareUI();
 
-    const featuresHTML = p.features.length ? `<div><h2 style="font-size:1rem;color:var(--navy);margin-block-end:0.45rem;">主要特点</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : "";
-    const waterTableHTML = p.waterTable ? `<div class="table-scroll"><table class="spec-table"><caption>MN19-MT 多参数传感器指标（自原官网参数图提取）</caption><thead><tr><th scope="col">监测参数</th><th scope="col">检测原理</th><th scope="col">检测范围</th><th scope="col">响应时间</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const featuresHTML = p.features.length ? `<div><h2 style="font-size:1rem;color:var(--navy);margin-block-end:0.45rem;">${T("主要特点", "Key Features")}</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : "";
+    const waterTableHTML = p.waterTable ? `<div class="table-scroll"><table class="spec-table"><caption>${T("MN19-MT 多参数传感器指标（自原官网参数图提取）", "MN19-MT Multi-Parameter Sensor Specs (extracted from spec sheet)")}</caption><thead><tr><th scope="col">${T("监测参数", "Parameter")}</th><th scope="col">${T("检测原理", "Principle")}</th><th scope="col">${T("检测范围", "Range")}</th><th scope="col">${T("响应时间", "Response")}</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>` : "";
     const diagramHTML = p.diagram ? `<figure class="diagram-figure"><picture><source type="image/webp" srcset="${esc(p.diagram.imgBase)}.webp"><img src="${esc(p.diagram.imgBase)}.${esc(p.diagram.imgExt)}" alt="${esc(p.diagram.caption)}" width="${p.diagram.w}" height="${p.diagram.h}" loading="lazy"></picture><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : "";
 
     document.getElementById("pd-body").innerHTML = `
@@ -330,7 +334,7 @@
         </div>
       </div>
       ${featuresHTML}${waterTableHTML}
-      <div class="table-scroll"><table class="spec-table"><caption>技术参数（摘录自原官网公开参数）</caption><tbody>${p.specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="table-scroll"><table class="spec-table"><caption>${T("技术参数（摘录自原官网公开参数）", "Technical Specifications (published data)")}</caption><tbody>${p.specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
       ${diagramHTML}
     `;
     productDialog.showModal();
@@ -340,20 +344,20 @@
     const c = DATA.certifications.find((item) => item.id === id);
     if (!c || !certDialog) return;
     document.getElementById("cert-dialog-title").textContent = c.title;
-    document.getElementById("cert-dialog-no").textContent = `证书编号：${c.certNo}`;
+    document.getElementById("cert-dialog-no").textContent = IS_EN ? `Certificate No.: ${c.certNo}` : `证书编号：${c.certNo}`;
     const certOrigLink = document.getElementById("cert-orig-link");
     if (certOrigLink) certOrigLink.href = `${c.imgBase}.${c.imgExt}`;
     document.getElementById("cert-dialog-body").innerHTML = `
       ${pictureHTML(c, { lazy: false, cls: "cert-full-img" })}
       <div class="table-scroll">
-        <table class="spec-table"><caption>票面核验信息摘要</caption><tbody>
-          <tr><th scope="row">状态说明</th><td><span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span></td></tr>
-          <tr><th scope="row">发证机构</th><td>${esc(c.issuer)}</td></tr>
-          <tr><th scope="row">产品及型号</th><td>${esc(c.product)}</td></tr>
-          <tr><th scope="row">关键标志/结论</th><td>${esc(c.marking)}</td></tr>
-          <tr><th scope="row">依据标准</th><td>${esc(c.standards)}</td></tr>
-          <tr><th scope="row">票面日期</th><td class="tabular">${esc(c.validity)}</td></tr>
-          <tr><th scope="row">票面地址</th><td>${esc(c.printedAddress)}</td></tr>
+        <table class="spec-table"><caption>${T("票面核验信息摘要", "Printed Certificate Details")}</caption><tbody>
+          <tr><th scope="row">${T("状态说明", "Status")}</th><td><span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span></td></tr>
+          <tr><th scope="row">${T("发证机构", "Issuer")}</th><td>${esc(c.issuer)}</td></tr>
+          <tr><th scope="row">${T("产品及型号", "Product / Model")}</th><td>${esc(c.product)}</td></tr>
+          <tr><th scope="row">${T("关键标志/结论", "Marking / Result")}</th><td>${esc(c.marking)}</td></tr>
+          <tr><th scope="row">${T("依据标准", "Standards")}</th><td>${esc(c.standards)}</td></tr>
+          <tr><th scope="row">${T("票面日期", "Printed Dates")}</th><td class="tabular">${esc(c.validity)}</td></tr>
+          <tr><th scope="row">${T("票面地址", "Printed Address")}</th><td>${esc(c.printedAddress)}</td></tr>
         </tbody></table>
       </div>
     `;
@@ -368,7 +372,7 @@
       <article class="product-card" data-cat="${esc(p.category)}" data-prod-id="${esc(p.id)}">
         <div class="product-media">
           <span class="deploy-chip">${esc(p.deploymentLabel)}</span>
-          <button type="button" class="compare-toggle" data-toggle-compare="${esc(p.id)}" aria-pressed="false" aria-label="对比 ${esc(p.name)} ${esc(p.model)}">+ 对比</button>
+          <button type="button" class="compare-toggle" data-toggle-compare="${esc(p.id)}" aria-pressed="false" aria-label="${T("对比", "Compare")} ${esc(p.name)} ${esc(p.model)}">${T("+ 对比", "+ Compare")}</button>
           ${pictureHTML(p, { lazy: true })}
         </div>
         <div class="product-meta">
@@ -381,8 +385,8 @@
           <div class="spec-pills">${p.highlights.map((h) => `<span class="spec-pill">${esc(h)}</span>`).join("")}</div>
         </div>
         <div class="product-actions">
-          <a class="btn btn-secondary btn-sm" href="product.html?id=${esc(p.id)}">查看详情页</a>
-          <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="咨询 ${esc(p.name)}（${esc(p.model)}）">询价</button>
+          <a class="btn btn-secondary btn-sm" href="product.html?id=${esc(p.id)}">${T("查看详情页", "Details")}</a>
+          <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="${IS_EN ? `Inquiry: ${esc(p.name)} (${esc(p.model)})` : `咨询 ${esc(p.name)}（${esc(p.model)}）`}">${T("询价", "Quote")}</button>
         </div>
       </article>
     `;
@@ -441,15 +445,15 @@
       matrixTbody.innerHTML = DATA.products.map((p) => `
         <tr>
           <th scope="row"><a href="product.html?id=${esc(p.id)}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a><br><span class="model-code">${esc(p.model)}</span></th>
-          <td data-label="类别 / 部署">${esc(p.categoryLabel)} · ${esc(p.deploymentLabel)}</td>
-          <td data-label="量程或通道">${esc(p.matrix.range)}</td>
-          <td data-label="精度 / 漂移">${esc(p.matrix.accuracy)}</td>
-          <td data-label="响应 / 采样">${esc(p.matrix.response)}</td>
-          <td data-label="防护等级">${esc(p.matrix.protection)}</td>
-          <td data-label="输出与供电">${esc(p.matrix.output)}<br><span style="color:var(--ink-muted);font-size:0.78rem;">${esc(p.matrix.power)}</span></td>
-          <td data-label="操作" style="white-space:nowrap;">
-            <a class="btn btn-ghost btn-xs" href="product.html?id=${esc(p.id)}">详情</a>
-            <button type="button" class="btn btn-secondary btn-xs" data-toggle-compare="${esc(p.id)}" aria-pressed="false">+ 对比</button>
+          <td data-label="${T("类别 / 部署", "Category / Mount")}">${esc(p.categoryLabel)} · ${esc(p.deploymentLabel)}</td>
+          <td data-label="${T("量程或通道", "Range / Channels")}">${esc(p.matrix.range)}</td>
+          <td data-label="${T("精度 / 漂移", "Accuracy / Drift")}">${esc(p.matrix.accuracy)}</td>
+          <td data-label="${T("响应 / 采样", "Response / Sampling")}">${esc(p.matrix.response)}</td>
+          <td data-label="${T("防护等级", "Ingress Rating")}">${esc(p.matrix.protection)}</td>
+          <td data-label="${T("输出与供电", "Output & Power")}">${esc(p.matrix.output)}<br><span style="color:var(--ink-muted);font-size:0.78rem;">${esc(p.matrix.power)}</span></td>
+          <td data-label="${T("操作", "Actions")}" style="white-space:nowrap;">
+            <a class="btn btn-ghost btn-xs" href="product.html?id=${esc(p.id)}">${T("详情", "Details")}</a>
+            <button type="button" class="btn btn-secondary btn-xs" data-toggle-compare="${esc(p.id)}" aria-pressed="false">${T("+ 对比", "+ Compare")}</button>
           </td>
         </tr>
       `).join("");
@@ -458,7 +462,7 @@
     // Wizard
     const wizardState = { medium: "any", deployment: "any", tag: "any" };
     const wizardResultsEl = document.getElementById("wizard-results");
-    const TAG_LABELS = { explosion: "防爆相关标识/设计", multi: "多参数/多通道同测", "high-temp": "高温烟气工况", "anti-bio": "防生物附着 >8 周" };
+    const TAG_LABELS = { explosion: T("防爆相关标识/设计", "Ex-Proof Design"), multi: T("多参数/多通道同测", "Multi-Parameter"), "high-temp": T("高温烟气工况", "High-Temp Flue Gas"), "anti-bio": T("防生物附着 >8 周", "Anti-Biofouling >8 wk") };
     function renderWizard() {
       if (!wizardResultsEl) return;
       const matched = DATA.products.filter((p) =>
@@ -467,24 +471,24 @@
         (wizardState.tag === "any" || p.wizardTags.includes(wizardState.tag))
       );
       if (!matched.length) {
-        wizardResultsEl.innerHTML = `<p class="wizard-results-head">暂无同时满足上述全部条件的标准在展型号；可点击“重置条件”或 <button type="button" class="btn btn-ghost btn-xs" data-inquire-subject="咨询定制监测方案">发起定制咨询</button>（支持 1000+ 种需求订制）。</p>`;
+        wizardResultsEl.innerHTML = `<p class="wizard-results-head">${T("暂无同时满足上述全部条件的标准在展型号；可点击“重置条件”或 ", "No standard model matches every filter simultaneously. Reset filters or ")}<button type="button" class="btn btn-ghost btn-xs" data-inquire-subject="${T("咨询定制监测方案", "Custom Monitoring Inquiry")}">${T("发起定制咨询", "request a custom build")}</button>${T("（支持 1000+ 种需求订制）。", " (1,000+ customizable targets).")}</p>`;
         return;
       }
       const crit = [
-        wizardState.medium !== "any" ? "监测对象匹配" : "",
-        wizardState.deployment !== "any" ? "部署方式匹配" : "",
+        wizardState.medium !== "any" ? T("监测对象匹配", "Medium matched") : "",
+        wizardState.deployment !== "any" ? T("部署方式匹配", "Mount matched") : "",
         wizardState.tag !== "any" ? (TAG_LABELS[wizardState.tag] || "") : ""
       ].filter(Boolean);
       wizardResultsEl.innerHTML = `
-        <div class="wizard-results-head">匹配到 <strong>${matched.length}</strong> 款在展型号${crit.length ? `（${esc(crit.join(" · "))}）` : "（当前为全部型号，可点击上方条件快速收窄）"}：</div>
+        <div class="wizard-results-head">${IS_EN ? `<strong>${matched.length}</strong> matching model(s)${crit.length ? ` (${esc(crit.join(" · "))})` : " (showing all — pick filters above to narrow down)"}:` : `匹配到 <strong>${matched.length}</strong> 款在展型号${crit.length ? `（${esc(crit.join(" · "))}）` : "（当前为全部型号，可点击上方条件快速收窄）"}：`}</div>
         <div class="wizard-rec-grid">
           ${matched.slice(0, 6).map((p) => `
             <div class="wizard-rec-card">
               <div class="wizard-rec-top"><span class="wizard-rec-title">${esc(p.name)}</span><span class="model-code">${esc(p.model)}</span></div>
               <div class="wizard-rec-reasons">${esc(p.highlights.join(" · "))}</div>
               <div style="display:flex;gap:0.4rem;margin-block-start:0.2rem;">
-                <a class="btn btn-secondary btn-xs" href="product.html?id=${esc(p.id)}">查看详情</a>
-                <button type="button" class="btn btn-ghost btn-xs" data-toggle-compare="${esc(p.id)}">+ 对比</button>
+                <a class="btn btn-secondary btn-xs" href="product.html?id=${esc(p.id)}">${T("查看详情", "Details")}</a>
+                <button type="button" class="btn btn-ghost btn-xs" data-toggle-compare="${esc(p.id)}">${T("+ 对比", "+ Compare")}</button>
               </div>
             </div>
           `).join("")}
@@ -515,22 +519,22 @@
     const gasFilterInput = document.getElementById("gas-filter-input");
     const gasAtlasHeading = document.getElementById("gas-atlas-heading");
     const totalGasCount = Object.values(DATA.detectableGases).reduce((s, a) => s + a.length, 0);
-    if (gasAtlasHeading) gasAtlasHeading.textContent = `可检测气体速查索引（原官网收录 ${totalGasCount} 项）`;
+    if (gasAtlasHeading) gasAtlasHeading.textContent = IS_EN ? `Detectable Gas Quick Index (${totalGasCount} Gases)` : `可检测气体速查索引（原官网收录 ${totalGasCount} 项）`;
     function renderGases(f = "") {
       if (!gasGroupsEl) return;
       const q = f.trim().toLowerCase();
       gasGroupsEl.innerHTML = Object.entries(DATA.detectableGases).map(([group, gases]) => {
         const shown = q ? gases.filter((g) => g.toLowerCase().includes(q)) : gases;
         if (!shown.length) return "";
-        return `<div class="gas-group-card"><div class="gas-group-title"><span>${esc(group)}</span><span class="tab-count">${shown.length}</span></div><div class="tag-cloud">${shown.map((g) => `<button type="button" class="chip-btn" data-inquire-subject="咨询检测气体：${esc(g)}">${esc(g)}</button>`).join("")}</div></div>`;
-      }).join("") || `<p class="field-hint">未找到“${esc(f)}”，可直接点击询价说明定制气体需求。</p>`;
+        return `<div class="gas-group-card"><div class="gas-group-title"><span>${esc(group)}</span><span class="tab-count">${shown.length}</span></div><div class="tag-cloud">${shown.map((g) => `<button type="button" class="chip-btn" data-inquire-subject="${IS_EN ? `Gas Inquiry: ${esc(g)}` : `咨询检测气体：${esc(g)}`}">${esc(g)}</button>`).join("")}</div></div>`;
+      }).join("") || `<p class="field-hint">${IS_EN ? `No gas matched "${esc(f)}" — submit an inquiry for custom gas calibration.` : `未找到“${esc(f)}”，可直接点击询价说明定制气体需求。`}</p>`;
     }
     renderGases();
     gasFilterInput?.addEventListener("input", () => renderGases(gasFilterInput.value));
 
     const waterSubEl = document.getElementById("water-subcats");
     if (waterSubEl) {
-      waterSubEl.innerHTML = DATA.waterSubcategories.map((item) => `<button type="button" class="chip-btn" data-inquire-subject="咨询水质仪器：${esc(item.name)}">${esc(item.name)}</button>`).join("");
+      waterSubEl.innerHTML = DATA.waterSubcategories.map((item) => `<button type="button" class="chip-btn" data-inquire-subject="${IS_EN ? `Water Analyzer Inquiry: ${esc(item.name)}` : `咨询水质仪器：${esc(item.name)}`}">${esc(item.name)}</button>`).join("");
     }
   }
 
@@ -539,22 +543,22 @@
     if (!el) return;
     el.innerHTML = DATA.certifications.map((c) => `
       <article class="cert-card">
-        <button type="button" class="cert-thumb-btn" data-open-cert="${esc(c.id)}" aria-label="放大查看 ${esc(c.title)} 扫描件">
-          ${pictureHTML(c, { lazy: true })}<span class="cert-zoom-hint">放大查看</span>
+        <button type="button" class="cert-thumb-btn" data-open-cert="${esc(c.id)}" aria-label="${IS_EN ? `Zoom ${esc(c.title)} scan` : `放大查看 ${esc(c.title)} 扫描件`}">
+          ${pictureHTML(c, { lazy: true })}<span class="cert-zoom-hint">${T("放大查看", "Zoom")}</span>
         </button>
         <div class="cert-info">
           <span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span>
           <h3 class="cert-title">${esc(c.title)}</h3>
           <dl class="cert-dl">
-            <div><dt>证书编号</dt><dd class="mono">${esc(c.certNo)}</dd></div>
-            <div><dt>发证机构</dt><dd>${esc(c.issuer)}</dd></div>
-            <div><dt>产品型号</dt><dd>${esc(c.product)}</dd></div>
-            <div><dt>关键结论</dt><dd>${esc(c.marking)}</dd></div>
-            <div><dt>票面日期</dt><dd class="tabular">${esc(c.validity)}</dd></div>
+            <div><dt>${T("证书编号", "Cert No.")}</dt><dd class="mono">${esc(c.certNo)}</dd></div>
+            <div><dt>${T("发证机构", "Issuer")}</dt><dd>${esc(c.issuer)}</dd></div>
+            <div><dt>${T("产品型号", "Product")}</dt><dd>${esc(c.product)}</dd></div>
+            <div><dt>${T("关键结论", "Result")}</dt><dd>${esc(c.marking)}</dd></div>
+            <div><dt>${T("票面日期", "Dates")}</dt><dd class="tabular">${esc(c.validity)}</dd></div>
           </dl>
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-block-start:0.2rem;">
-            <button type="button" class="btn btn-secondary btn-sm" data-open-cert="${esc(c.id)}">查看高清原件</button>
-            <a class="btn btn-ghost btn-sm" href="${esc(c.imgBase)}.${esc(c.imgExt)}" target="_blank" rel="noopener noreferrer">打开高清扫描件 →</a>
+            <button type="button" class="btn btn-secondary btn-sm" data-open-cert="${esc(c.id)}">${T("查看高清原件", "View Scan")}</button>
+            <a class="btn btn-ghost btn-sm" href="${esc(c.imgBase)}.${esc(c.imgExt)}" target="_blank" rel="noopener noreferrer">${T("打开高清扫描件 →", "Open High-Res →")}</a>
           </div>
         </div>
       </article>
@@ -591,7 +595,7 @@
         </div>
         <div class="case-foot">
           <span class="field-hint">${esc(c.sceneNote)}</span>
-          <a class="btn btn-secondary btn-sm" href="case.html?id=${esc(c.id)}">查看详情</a>
+          <a class="btn btn-secondary btn-sm" href="case.html?id=${esc(c.id)}">${T("查看详情", "Details")}</a>
         </div>
       </article>
     `).join("");
@@ -735,7 +739,14 @@
       });
       if (firstInvalid) { firstInvalid.focus(); return; }
       const fd = new FormData(form);
-      const summary = [
+      const summary = IS_EN ? [
+        `Subject: ${fd.get("title") || ""}`,
+        `Name: ${fd.get("name") || "Not provided"}`,
+        `Phone: ${fd.get("phone") || ""}`,
+        `Email: ${fd.get("email") || "Not provided"}`,
+        `Address: ${fd.get("address") || "Not provided"}`,
+        `Message: ${fd.get("content") || "No additional notes"}`
+      ].join("\n") : [
         `留言标题：${fd.get("title") || ""}`,
         `客户姓名：${fd.get("name") || "未填写"}`,
         `联系电话：${fd.get("phone") || ""}`,
@@ -744,8 +755,8 @@
         `留言内容：${fd.get("content") || "无补充说明"}`
       ].join("\n");
       if (confirmTextEl) confirmTextEl.textContent = summary;
-      if (mailtoBtn) mailtoBtn.href = `mailto:${DATA.company.email}?subject=${encodeURIComponent(`[官网询价] ${fd.get("title") || ""}`)}&body=${encodeURIComponent(summary)}`;
-      if (inqCopyBtn) inqCopyBtn.onclick = () => copyText(summary, "询价留言摘要已复制");
+      if (mailtoBtn) mailtoBtn.href = `mailto:${DATA.company.email}?subject=${encodeURIComponent(`${T("[官网询价]", "[Website Inquiry]")} ${fd.get("title") || ""}`)}&body=${encodeURIComponent(summary)}`;
+      if (inqCopyBtn) inqCopyBtn.onclick = () => copyText(summary, T("询价留言摘要已复制", "Inquiry summary copied"));
       confirmDialog?.showModal();
     });
   }
@@ -768,7 +779,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "carousel-marker";
-        btn.setAttribute("aria-label", slide.dataset.markerName || `第 ${i + 1} 项`);
+        btn.setAttribute("aria-label", slide.dataset.markerName || (IS_EN ? `Slide ${i + 1}` : `第 ${i + 1} 项`));
         btn.setAttribute("aria-current", i === 0 ? "true" : "false");
         btn.addEventListener("click", () => goToSlide(i));
         heroMarkersWrap.append(btn);
@@ -796,7 +807,7 @@
         updateMarkers(idx);
         if (idx !== settledIndex) {
           settledIndex = idx;
-          if (heroStatus) heroStatus.textContent = `当前显示第 ${idx + 1} 项，共 ${slides.length} 项：${slides[idx].querySelector(".hero-slide-title")?.textContent || ""}`;
+          if (heroStatus) heroStatus.textContent = IS_EN ? `Showing slide ${idx + 1} of ${slides.length}: ${slides[idx].querySelector(".hero-slide-title")?.textContent || ""}` : `当前显示第 ${idx + 1} 项，共 ${slides.length} 项：${slides[idx].querySelector(".hero-slide-title")?.textContent || ""}`;
         }
       };
       heroTrack.addEventListener("scroll", () => {
@@ -823,8 +834,8 @@
       if (!node || !archInspectorEl) return;
       archFlowEl?.querySelectorAll("[data-arch-node]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.archNode === node.id ? "true" : "false"));
       const cta = node.productId
-        ? `<a class="btn btn-glow btn-sm" href="product.html?id=${esc(node.productId)}">查看关联型号详情页</a>`
-        : `<a class="btn btn-glow btn-sm" href="case.html?id=${esc(node.caseId)}">查看冷链联动案例</a>`;
+        ? `<a class="btn btn-glow btn-sm" href="product.html?id=${esc(node.productId)}">${T("查看关联型号详情页", "View Model Details")}</a>`
+        : `<a class="btn btn-glow btn-sm" href="case.html?id=${esc(node.caseId)}">${T("查看冷链联动案例", "View Cold-Chain Case")}</a>`;
       archInspectorEl.innerHTML = `
         <div style="display:grid;gap:0.75rem;">
           <span class="arch-layer">${esc(node.layer)}</span>
@@ -833,7 +844,7 @@
           <p>${esc(node.summary)}</p>
           <ul class="arch-points">${node.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${cta}<button type="button" class="btn btn-glass btn-sm" data-inquire-subject="咨询系统架构节点：${esc(node.title)}">咨询集成方案</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${cta}<button type="button" class="btn btn-glass btn-sm" data-inquire-subject="${IS_EN ? `Integration Inquiry: ${esc(node.title)}` : `咨询系统架构节点：${esc(node.title)}`}">${T("咨询集成方案", "Ask About Integration")}</button></div>
       `;
     };
     if (archFlowEl) {
@@ -851,14 +862,14 @@
     const solGrid = document.getElementById("solution-grid");
     const homeSols = (DB.solutionsFull.length ? DB.solutionsFull : DATA.solutions).slice(0, 10);
     if (solFiltersEl) {
-      const tags = ["全部", ...new Set(homeSols.map((s) => s.tag))];
+      const tags = [ALL_LABEL, ...new Set(homeSols.map((s) => s.tag))];
       solFiltersEl.innerHTML = tags.map((t, i) => `<button type="button" class="chip-btn" data-sol-filter="${esc(t)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(t)}</button>`).join("");
       solFiltersEl.addEventListener("click", (e) => {
         const b = e.target.closest("[data-sol-filter]");
         if (!b) return;
         const tag = b.dataset.solFilter;
         solFiltersEl.querySelectorAll("[data-sol-filter]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-        solGrid?.querySelectorAll(".solution-item").forEach((el) => { el.hidden = tag !== "全部" && el.dataset.solTag !== tag; });
+        solGrid?.querySelectorAll(".solution-item").forEach((el) => { el.hidden = tag !== ALL_LABEL && el.dataset.solTag !== tag; });
       });
     }
     if (solGrid) {
@@ -891,29 +902,29 @@
     const vGrid = document.getElementById("variant-grid");
     const vFilter = document.getElementById("variant-filter-input");
     const vTabs = document.getElementById("variant-group-tabs");
-    let vGroup = "全部";
+    let vGroup = ALL_LABEL;
     const renderVariants = () => {
       if (!vGrid) return;
       const q = (vFilter?.value || "").trim().toLowerCase();
       const shown = DB.productVariants.filter((v) =>
-        (vGroup === "全部" || v.group === vGroup) &&
+        (vGroup === ALL_LABEL || v.group === vGroup) &&
         (!q || v.name.toLowerCase().includes(q) || v.group.toLowerCase().includes(q))
       );
       vGrid.innerHTML = shown.map((v) => `
         <article class="variant-card">
-          <span class="variant-group">${esc(v.group)}${v.dup ? " · 重复命名" : ""}</span>
+          <span class="variant-group">${esc(v.group)}${v.dup ? T(" · 重复命名", " · Duplicate Title") : ""}</span>
           <h3 class="variant-name">${esc(v.name)}</h3>
           <div class="variant-actions">
-            <a href="product.html?id=${esc(v.refProduct)}">参考主机参数</a>
-            <button type="button" class="btn btn-ghost btn-xs" style="min-block-size:24px;padding:0 0.35rem;" data-inquire-subject="询价单气型号：${esc(v.name)}">询价</button>
+            <a href="product.html?id=${esc(v.refProduct)}">${T("参考主机参数", "Host Specs")}</a>
+            <button type="button" class="btn btn-ghost btn-xs" style="min-block-size:24px;padding:0 0.35rem;" data-inquire-subject="${IS_EN ? `Variant Quote: ${esc(v.name)}` : `询价单气型号：${esc(v.name)}`}">${T("询价", "Quote")}</button>
           </div>
         </article>
-      `).join("") || `<p class="field-hint">未找到匹配“${esc(q)}”的单气型号。</p>`;
+      `).join("") || `<p class="field-hint">${IS_EN ? `No variant matched "${esc(q)}".` : `未找到匹配“${esc(q)}”的单气型号。`}</p>`;
       const cntEl = document.getElementById("variant-count");
-      if (cntEl) cntEl.textContent = `当前显示 ${shown.length} / ${DB.productVariants.length} 项`;
+      if (cntEl) cntEl.textContent = IS_EN ? `Showing ${shown.length} / ${DB.productVariants.length} variants` : `当前显示 ${shown.length} / ${DB.productVariants.length} 项`;
     };
     if (vTabs) {
-      const groups = ["全部", "便携式单气系列", "在线式单气系列", "专项监测与分析仪"];
+      const groups = IS_EN ? [ALL_LABEL, "Portable Single-Gas Series", "Online Single-Gas Series", "Specialty Monitors & Analyzers"] : [ALL_LABEL, "便携式单气系列", "在线式单气系列", "专项监测与分析仪"];
       vTabs.innerHTML = groups.map((g, i) => `<button type="button" class="chip-btn" data-vg="${esc(g)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(g)}</button>`).join("");
       vTabs.addEventListener("click", (e) => {
         const b = e.target.closest("[data-vg]");
@@ -930,18 +941,18 @@
   if (PAGE === "product") {
     const pid = qs("id") || "pro-56";
     const p = DATA.products.find((x) => x.id === pid) || DATA.products[0];
-    document.title = `${p.name}（${p.model}） | 厦门市芯世源科技有限公司`;
+    document.title = IS_EN ? `${p.name} (${p.model}) | Xinshiyuan Tech` : `${p.name}（${p.model}） | 厦门市芯世源科技有限公司`;
     const heroTitle = document.getElementById("pdp-hero-title");
     const heroSub = document.getElementById("pdp-hero-sub");
     const bcName = document.getElementById("pdp-bc-name");
     if (heroTitle) heroTitle.textContent = p.name;
-    if (heroSub) heroSub.textContent = `${p.subcategory || p.categoryLabel} · 型号 ${p.model} · ${p.deploymentLabel}`;
+    if (heroSub) heroSub.textContent = `${p.subcategory || p.categoryLabel} · ${T("型号", "Model")} ${p.model} · ${p.deploymentLabel}`;
     if (bcName) bcName.textContent = p.name;
 
     const root = document.getElementById("pdp-root");
     if (root) {
-      const featuresHTML = p.features.length ? `<section class="side-card" style="padding:1.5rem;"><h2 style="font-size:1.15rem;color:var(--navy);font-weight:800;">主要特点</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>` : "";
-      const waterTableHTML = p.waterTable ? `<div class="table-scroll"><table class="spec-table"><caption>MN19-MT 多参数传感器指标（自原官网参数图提取）</caption><thead><tr><th scope="col">监测参数</th><th scope="col">检测原理</th><th scope="col">检测范围</th><th scope="col">响应时间</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>` : "";
+      const featuresHTML = p.features.length ? `<section class="side-card" style="padding:1.5rem;"><h2 style="font-size:1.15rem;color:var(--navy);font-weight:800;">${T("主要特点", "Key Features")}</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>` : "";
+      const waterTableHTML = p.waterTable ? `<div class="table-scroll"><table class="spec-table"><caption>${T("MN19-MT 多参数传感器指标（自原官网参数图提取）", "MN19-MT Multi-Parameter Sensor Specs (extracted from spec sheet)")}</caption><thead><tr><th scope="col">${T("监测参数", "Parameter")}</th><th scope="col">${T("检测原理", "Principle")}</th><th scope="col">${T("检测范围", "Range")}</th><th scope="col">${T("响应时间", "Response")}</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>` : "";
       const diagramHTML = p.diagram ? `<figure class="diagram-figure"><picture><source type="image/webp" srcset="${esc(p.diagram.imgBase)}.webp"><img src="${esc(p.diagram.imgBase)}.${esc(p.diagram.imgExt)}" alt="${esc(p.diagram.caption)}" width="${p.diagram.w}" height="${p.diagram.h}" loading="lazy"></picture><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : "";
       const related = DATA.products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 3);
       const relatedAll = related.length ? related : DATA.products.filter((x) => x.id !== p.id).slice(0, 3);
@@ -955,24 +966,24 @@
               <span class="model-code">${esc(p.model)}</span>
               <span class="tab-count">${esc(p.deploymentLabel)}</span>
             </div>
-            <h2>产品简介</h2>
+            <h2>${T("产品简介", "Overview")}</h2>
             <p style="font-size:0.98rem;line-height:1.8;color:var(--ink-body);">${esc(p.description)}</p>
             <div class="spec-pills">${p.highlights.map((h) => `<span class="spec-pill">${esc(h)}</span>`).join("")}</div>
             <div class="pdp-actions">
-              <button type="button" class="btn btn-primary" data-inquire-subject="咨询 ${esc(p.name)}（${esc(p.model)}）">询价此型号</button>
-              <button type="button" class="btn btn-secondary" data-toggle-compare="${esc(p.id)}" data-cmp-label="+ 加入对比" aria-pressed="false">+ 加入对比</button>
-              <a class="btn btn-ghost" href="products.html">返回产品中心</a>
+              <button type="button" class="btn btn-primary" data-inquire-subject="${IS_EN ? `Inquiry: ${esc(p.name)} (${esc(p.model)})` : `咨询 ${esc(p.name)}（${esc(p.model)}）`}">${T("询价此型号", "Request Quote")}</button>
+              <button type="button" class="btn btn-secondary" data-toggle-compare="${esc(p.id)}" data-cmp-label="${T("+ 加入对比", "+ Compare")}" aria-pressed="false">${T("+ 加入对比", "+ Compare")}</button>
+              <a class="btn btn-ghost" href="products.html">${T("返回产品中心", "Back to Products")}</a>
             </div>
           </div>
         </div>
         <div style="display:grid;gap:1.5rem;margin-block-start:2.5rem;">
           ${featuresHTML}
           ${waterTableHTML}
-          <div class="table-scroll"><table class="spec-table"><caption>完整技术参数表（摘录自原官网公开参数）</caption><tbody>${p.specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+          <div class="table-scroll"><table class="spec-table"><caption>${T("完整技术参数表（摘录自原官网公开参数）", "Full Technical Specifications (published data)")}</caption><tbody>${p.specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
           ${diagramHTML}
         </div>
         <section style="margin-block-start:3rem;">
-          <h2 class="section-title" style="font-size:1.45rem;margin-block-end:1.15rem;">相关仪器推荐</h2>
+          <h2 class="section-title" style="font-size:1.45rem;margin-block-end:1.15rem;">${T("相关仪器推荐", "Related Instruments")}</h2>
           <div class="product-grid">${relatedAll.map(renderProductCard).join("")}</div>
         </section>
       `;
@@ -983,29 +994,29 @@
     const filtersEl = document.getElementById("sol-page-filters");
     const searchEl = document.getElementById("sol-page-search");
     const gridEl = document.getElementById("sol-page-grid");
-    let activeTag = "全部";
-    const tags = ["全部", ...new Set(DB.solutionsFull.map((s) => s.tag))];
+    let activeTag = ALL_LABEL;
+    const tags = [ALL_LABEL, ...new Set(DB.solutionsFull.map((s) => s.tag))];
     const renderSols = () => {
       if (!gridEl) return;
       const q = (searchEl?.value || "").trim().toLowerCase();
       const shown = DB.solutionsFull.filter((s) =>
-        (activeTag === "全部" || s.tag === activeTag) &&
+        (activeTag === ALL_LABEL || s.tag === activeTag) &&
         (!q || s.title.toLowerCase().includes(q) || s.summary.toLowerCase().includes(q) || s.tag.toLowerCase().includes(q))
       );
       gridEl.innerHTML = shown.map((s) => `
         <article class="sol-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
             <span class="sol-tag">${esc(s.tag)}</span>
-            <span class="avail-badge is-local">站内全文 · ${s.body.length} 段</span>
+            <span class="avail-badge is-local">${IS_EN ? `Full Text · ${s.body.length} paras` : `站内全文 · ${s.body.length} 段`}</span>
           </div>
           <h3><a href="solution.html?id=${esc(s.id)}">${esc(s.title)}</a></h3>
           <p>${esc(s.summary)}</p>
           <div class="sol-card-foot">
             <time class="mono" datetime="${esc(s.date)}">${esc(s.date)}</time>
-            <a class="btn btn-secondary btn-xs" href="solution.html?id=${esc(s.id)}">阅读完整方案 →</a>
+            <a class="btn btn-secondary btn-xs" href="solution.html?id=${esc(s.id)}">${T("阅读完整方案 →", "Read Solution →")}</a>
           </div>
         </article>
-      `).join("") || `<p class="field-hint">未找到匹配“${esc(q)}”的解决方案。</p>`;
+      `).join("") || `<p class="field-hint">${IS_EN ? `No solution matched "${esc(q)}".` : `未找到匹配“${esc(q)}”的解决方案。`}</p>`;
     };
     if (filtersEl) {
       filtersEl.innerHTML = tags.map((t, i) => `<button type="button" class="chip-btn" data-sf="${esc(t)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(t)}</button>`).join("");
@@ -1026,13 +1037,13 @@
     const idx = Math.max(0, DB.solutionsFull.findIndex((x) => x.id === sid || x.num === sid));
     const s = DB.solutionsFull[idx];
     if (s) {
-      document.title = `${s.title} | 行业解决方案 | 厦门市芯世源科技有限公司`;
+      document.title = IS_EN ? `${s.title} | Solutions | Xinshiyuan Tech` : `${s.title} | 行业解决方案 | 厦门市芯世源科技有限公司`;
       const solTitle = document.getElementById("sol-hero-title");
       const solSub = document.getElementById("sol-hero-sub");
       const solBc = document.getElementById("sol-bc-name");
       const solRoot = document.getElementById("sol-reader-root");
       if (solTitle) solTitle.textContent = s.title;
-      if (solSub) solSub.textContent = `${s.tag} · 发布于 ${s.date} · 站内完整收录（${s.body.length} 段）`;
+      if (solSub) solSub.textContent = IS_EN ? `${s.tag} · Published ${s.date} · Full text (${s.body.length} paragraphs)` : `${s.tag} · 发布于 ${s.date} · 站内完整收录（${s.body.length} 段）`;
       if (solBc) solBc.textContent = s.title;
       const prev = DB.solutionsFull[idx - 1];
       const next = DB.solutionsFull[idx + 1];
@@ -1043,24 +1054,24 @@
               <div class="reader-meta-bar">
                 <span class="sol-tag">${esc(s.tag)}</span>
                 <time class="mono" datetime="${esc(s.date)}">${esc(s.date)}</time>
-                <span class="avail-badge is-local">站内完整正文</span>
+                <span class="avail-badge is-local">${T("站内完整正文", "Full Text")}</span>
               </div>
               <div class="reader-prose">${renderProseParagraphs(s.body)}</div>
             </article>
-            <nav class="prev-next-nav" aria-label="相邻方案">
-              ${prev ? `<a class="pn-card" href="solution.html?id=${esc(prev.id)}"><span class="pn-label">← 上一篇方案</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
-              ${next ? `<a class="pn-card" href="solution.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">下一篇方案 →</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
+            <nav class="prev-next-nav" aria-label="${T("相邻方案", "Adjacent solutions")}">
+              ${prev ? `<a class="pn-card" href="solution.html?id=${esc(prev.id)}"><span class="pn-label">${T("← 上一篇方案", "← Previous Solution")}</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
+              ${next ? `<a class="pn-card" href="solution.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">${T("下一篇方案 →", "Next Solution →")}</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
             </nav>
           </div>
           <aside class="reader-sidebar">
             <div class="side-card">
-              <h3>咨询同类解决方案</h3>
-              <p style="font-size:0.86rem;color:var(--ink-muted);">提供定制选型与现场监测集成支持（4000-777189，周一到周五）。</p>
-              <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="咨询方案：${esc(s.title)}">获取方案报价</button>
-              <a class="btn btn-secondary btn-sm" href="solutions.html">返回全部 20 篇方案</a>
+              <h3>${T("咨询同类解决方案", "Request a Similar Solution")}</h3>
+              <p style="font-size:0.86rem;color:var(--ink-muted);">${T("提供定制选型与现场监测集成支持（4000-777189，周一到周五）。", "Custom sizing & site integration support (4000-777189, Mon–Fri).")}</p>
+              <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="${IS_EN ? `Solution Inquiry: ${esc(s.title)}` : `咨询方案：${esc(s.title)}`}">${T("获取方案报价", "Get Proposal & Quote")}</button>
+              <a class="btn btn-secondary btn-sm" href="solutions.html">${T("返回全部 20 篇方案", "Back to All 20 Solutions")}</a>
             </div>
             <div class="side-card">
-              <h3>其他热门方案</h3>
+              <h3>${T("其他热门方案", "More Solutions")}</h3>
               <ul class="side-list">${DB.solutionsFull.filter((x) => x.id !== s.id).slice(0, 6).map((x) => `<li><a href="solution.html?id=${esc(x.id)}">${esc(x.title)}</a></li>`).join("")}</ul>
             </div>
           </aside>
@@ -1076,7 +1087,7 @@
     const idx = Math.max(0, DATA.cases.findIndex((x) => x.id === cid));
     const c = DATA.cases[idx];
     const fullParas = DB.casesFull[c.id] || c.detail;
-    document.title = `${c.title} | 行业客户案例 | 厦门市芯世源科技有限公司`;
+    document.title = IS_EN ? `${c.title} | Case Studies | Xinshiyuan Tech` : `${c.title} | 行业客户案例 | 厦门市芯世源科技有限公司`;
     const caseTitle = document.getElementById("case-hero-title");
     const caseSub = document.getElementById("case-hero-sub");
     const caseBc = document.getElementById("case-bc-name");
@@ -1097,23 +1108,23 @@
             <figure class="reader-cover">
               ${pictureHTML(c, { lazy: false })}
             </figure>
-            <div class="case-gases"><strong>监测因子：</strong>${esc(c.gases)}</div>
+            <div class="case-gases"><strong>${T("监测因子：", "Target Factors: ")}</strong>${esc(c.gases)}</div>
             <div class="reader-prose">${renderProseParagraphs(fullParas)}</div>
           </article>
-          <nav class="prev-next-nav" aria-label="相邻案例">
-            ${prev ? `<a class="pn-card" href="case.html?id=${esc(prev.id)}"><span class="pn-label">← 上一个案例</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
-            ${next ? `<a class="pn-card" href="case.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">下一个案例 →</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
+          <nav class="prev-next-nav" aria-label="${T("相邻案例", "Adjacent cases")}">
+            ${prev ? `<a class="pn-card" href="case.html?id=${esc(prev.id)}"><span class="pn-label">${T("← 上一个案例", "← Previous Case")}</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
+            ${next ? `<a class="pn-card" href="case.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">${T("下一个案例 →", "Next Case →")}</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
           </nav>
         </div>
         <aside class="reader-sidebar">
           <div class="side-card">
-            <h3>定制同类监测方案</h3>
-            <p style="font-size:0.86rem;color:var(--ink-muted);">针对贵司工况推荐防爆、量程、传感器原理与报警联动配置。</p>
-            <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="咨询“${esc(c.title)}”同类方案">立即咨询</button>
-            <a class="btn btn-secondary btn-sm" href="cases.html">返回全部 9 个案例</a>
+            <h3>${T("定制同类监测方案", "Customize a Similar Setup")}</h3>
+            <p style="font-size:0.86rem;color:var(--ink-muted);">${T("针对贵司工况推荐防爆、量程、传感器原理与报警联动配置。", "Tailored Ex rating, ranges, sensor principles, and alarm relays for your site.")}</p>
+            <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="${IS_EN ? `Case Inquiry: ${esc(c.title)}` : `咨询“${esc(c.title)}”同类方案`}">${T("立即咨询", "Inquire Now")}</button>
+            <a class="btn btn-secondary btn-sm" href="cases.html">${T("返回全部 9 个案例", "Back to All 9 Cases")}</a>
           </div>
           <div class="side-card">
-            <h3>全部行业案例</h3>
+            <h3>${T("全部行业案例", "All Case Studies")}</h3>
             <ul class="side-list">${DATA.cases.filter((x) => x.id !== c.id).map((x) => `<li><a href="case.html?id=${esc(x.id)}">${esc(x.title)}</a></li>`).join("")}</ul>
           </div>
         </aside>
@@ -1131,8 +1142,8 @@
       const q = (searchEl?.value || "").trim().toLowerCase();
       const shown = DB.newsAll.filter((n) => {
         if (mode === "full" && !n.hasFullText) return false;
-        if (mode === "industry" && n.category !== "行业动态") return false;
-        if (mode === "selection" && n.category !== "选型知识") return false;
+        if (mode === "industry" && n.category !== T("行业动态", "Industry News")) return false;
+        if (mode === "selection" && n.category !== T("选型知识", "Selection Guide")) return false;
         if (q && !n.title.toLowerCase().includes(q) && !(n.summary || "").toLowerCase().includes(q)) return false;
         return true;
       });
@@ -1142,21 +1153,21 @@
           <article class="news-entry">
             <div>
               <div class="news-entry-top" style="margin-block-end:0.45rem;">
-                <span class="cat-badge" data-cat="${n.category === "选型知识" ? "water" : "gas"}">${esc(n.category)}</span>
-                <span class="avail-badge ${n.hasFullText ? "is-local" : "is-ext"}">${n.hasFullText ? "站内全文" : "目录索引"}</span>
+                <span class="cat-badge" data-cat="${n.category === T("选型知识", "Selection Guide") ? "water" : "gas"}">${esc(n.category)}</span>
+                <span class="avail-badge ${n.hasFullText ? "is-local" : "is-ext"}">${n.hasFullText ? T("站内全文", "Full Text") : T("目录索引", "Index Only")}</span>
               </div>
               <h3 style="margin:0;"><a class="news-entry-title" href="${href}">${esc(n.title)}</a></h3>
               ${n.summary ? `<p class="news-entry-sum" style="margin-block-start:0.4rem;">${esc(n.summary)}</p>` : ""}
             </div>
             <div class="news-entry-foot">
-              <span class="mono">${n.date || "历史档案"}</span>
-              <a href="${href}" style="font-weight:600;text-decoration:none;">${n.hasFullText ? "站内阅读 →" : "查看说明 →"}</a>
+              <span class="mono">${n.date || T("历史档案", "Archive")}</span>
+              <a href="${href}" style="font-weight:600;text-decoration:none;">${n.hasFullText ? T("站内阅读 →", "Read Article →") : T("查看说明 →", "View Note →")}</a>
             </div>
           </article>
         `;
-      }).join("") || `<p class="field-hint">未找到匹配“${esc(q)}”的资讯文章。</p>`;
+      }).join("") || `<p class="field-hint">${IS_EN ? `No article matched "${esc(q)}".` : `未找到匹配“${esc(q)}”的资讯文章。`}</p>`;
       const cnt = document.getElementById("news-count");
-      if (cnt) cnt.textContent = `当前显示 ${shown.length} / ${DB.newsAll.length} 篇`;
+      if (cnt) cnt.textContent = IS_EN ? `Showing ${shown.length} / ${DB.newsAll.length} articles` : `当前显示 ${shown.length} / ${DB.newsAll.length} 篇`;
     };
     tabsEl?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-nf]");
@@ -1175,15 +1186,15 @@
     const allIdx = Math.max(0, DB.newsAll.findIndex((x) => x.id === aid || x.num === aid));
     const a = DB.newsAll[allIdx];
     if (a) {
-      document.title = `${a.title} | 新闻与知识 | 厦门市芯世源科技有限公司`;
+      document.title = IS_EN ? `${a.title} | News & Guides | Xinshiyuan Tech` : `${a.title} | 新闻与知识 | 厦门市芯世源科技有限公司`;
       const artTitle = document.getElementById("art-hero-title");
       const artSub = document.getElementById("art-hero-sub");
       const artBc = document.getElementById("art-bc-name");
       const artRoot = document.getElementById("art-reader-root");
       if (artTitle) artTitle.textContent = a.title;
       if (artSub) artSub.textContent = a.hasFullText
-        ? `${a.category}${a.date ? ` · ${a.date}` : ""} · 站内完整收录`
-        : `${a.category}${a.date ? ` · ${a.date}` : ""} · 站内目录索引（正文暂未归档）`;
+        ? `${a.category}${a.date ? ` · ${a.date}` : ""} · ${T("站内完整收录", "Full text archived")}`
+        : `${a.category}${a.date ? ` · ${a.date}` : ""} · ${T("站内目录索引（正文暂未归档）", "Directory entry (full text not yet archived)")}`;
       if (artBc) artBc.textContent = a.title;
       const list = a.hasFullText ? fullList : DB.newsAll;
       const idx = Math.max(0, list.findIndex((x) => x.id === a.id));
@@ -1192,10 +1203,10 @@
       const articleBodyHTML = a.hasFullText
         ? `<div class="reader-prose">${renderProseParagraphs(a.body)}</div>`
         : `<div class="reader-prose">
-             <p class="preview-notice">该条目标题已收录自公司选型知识与新闻目录，站内完整图文正文暂未归档。如需了解“<strong>${esc(a.title)}</strong>”相关的检测原理、量程选型或应用方案，请直接联系我们的技术工程师获取资料。</p>
+             <p class="preview-notice">${IS_EN ? `This title is cataloged from the company knowledge base; the full article body is not archived locally. For measurement principles, sizing, or documentation on "<strong>${esc(a.title)}</strong>", contact our engineers directly.` : `该条目标题已收录自公司选型知识与新闻目录，站内完整图文正文暂未归档。如需了解“<strong>${esc(a.title)}</strong>”相关的检测原理、量程选型或应用方案，请直接联系我们的技术工程师获取资料。`}</p>
              <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-block-start:1rem;">
-               <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="索取技术资料：${esc(a.title)}">向工程师索取该主题资料</button>
-               <a class="btn btn-secondary btn-sm" href="news.html">浏览 17 篇站内全文</a>
+               <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="${IS_EN ? `Doc Request: ${esc(a.title)}` : `索取技术资料：${esc(a.title)}`}">${T("向工程师索取该主题资料", "Request Docs on This Topic")}</button>
+               <a class="btn btn-secondary btn-sm" href="news.html">${T("浏览 17 篇站内全文", "Browse 17 Full-Text Articles")}</a>
              </div>
            </div>`;
       if (artRoot) artRoot.innerHTML = `
@@ -1205,24 +1216,24 @@
               <div class="reader-meta-bar">
                 <span class="cat-badge">${esc(a.category)}</span>
                 ${a.date ? `<time class="mono" datetime="${esc(a.date)}">${esc(a.date)}</time>` : ""}
-                <span class="avail-badge ${a.hasFullText ? "is-local" : "is-ext"}">${a.hasFullText ? "站内全文" : "目录索引"}</span>
+                <span class="avail-badge ${a.hasFullText ? "is-local" : "is-ext"}">${a.hasFullText ? T("站内全文", "Full Text") : T("目录索引", "Index Only")}</span>
               </div>
               ${articleBodyHTML}
             </article>
-            <nav class="prev-next-nav" aria-label="相邻文章">
-              ${prev ? `<a class="pn-card" href="article.html?id=${esc(prev.id)}"><span class="pn-label">← 上一篇</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
-              ${next ? `<a class="pn-card" href="article.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">下一篇 →</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
+            <nav class="prev-next-nav" aria-label="${T("相邻文章", "Adjacent articles")}">
+              ${prev ? `<a class="pn-card" href="article.html?id=${esc(prev.id)}"><span class="pn-label">${T("← 上一篇", "← Previous")}</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
+              ${next ? `<a class="pn-card" href="article.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">${T("下一篇 →", "Next →")}</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
             </nav>
           </div>
           <aside class="reader-sidebar">
             <div class="side-card">
-              <h3>技术选型咨询</h3>
-              <p style="font-size:0.86rem;color:var(--ink-muted);">需要仪器选型、量程定制或防爆等级确认？联系 4000-777189。</p>
-              <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="选型咨询：${esc(a.title)}">咨询工程师</button>
-              <a class="btn btn-secondary btn-sm" href="news.html">返回全部 57 篇文章</a>
+              <h3>${T("技术选型咨询", "Engineering Support")}</h3>
+              <p style="font-size:0.86rem;color:var(--ink-muted);">${T("需要仪器选型、量程定制或防爆等级确认？联系 4000-777189。", "Need model sizing, custom ranges, or Ex verification? Call 4000-777189.")}</p>
+              <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="${IS_EN ? `Selection Inquiry: ${esc(a.title)}` : `选型咨询：${esc(a.title)}`}">${T("咨询工程师", "Ask an Engineer")}</button>
+              <a class="btn btn-secondary btn-sm" href="news.html">${T("返回全部 57 篇文章", "Back to All 57 Articles")}</a>
             </div>
             <div class="side-card">
-              <h3>其他站内全文</h3>
+              <h3>${T("其他站内全文", "More Full-Text Articles")}</h3>
               <ul class="side-list">${fullList.filter((x) => x.id !== a.id).slice(0, 6).map((x) => `<li><a href="article.html?id=${esc(x.id)}">${esc(x.title)}</a></li>`).join("")}</ul>
             </div>
           </aside>
@@ -1245,37 +1256,37 @@
     if (root) {
       root.innerHTML = `
         <div class="sitemap-card">
-          <h2>核心栏目页面</h2>
+          <h2>${T("核心栏目页面", "Core Pages")}</h2>
           <ul>
-            <li><a href="index.html">网站首页</a></li>
-            <li><a href="products.html">产品中心（10 款主机 + 97 款单气定制目录）</a></li>
-            <li><a href="solutions.html">行业解决方案中心（20 篇站内全文）</a></li>
-            <li><a href="cases.html">行业客户案例（9 个完整案例）</a></li>
-            <li><a href="news.html">新闻中心与选型知识（57 篇索引 / 17 篇全文）</a></li>
-            <li><a href="about.html">关于我们与资质认证</a></li>
-            <li><a href="contact.html">联系我们与在线留言</a></li>
-            <li><a href="sitemap.xml">XML 站点地图（sitemap.xml）</a></li>
+            <li><a href="index.html">${T("网站首页", "Home")}</a></li>
+            <li><a href="products.html">${T("产品中心（10 款主机 + 97 款单气定制目录）", "Products (10 Flagship + 97 Variants)")}</a></li>
+            <li><a href="solutions.html">${T("行业解决方案中心（20 篇站内全文）", "Industry Solutions (20 Full Texts)")}</a></li>
+            <li><a href="cases.html">${T("行业客户案例（9 个完整案例）", "Case Studies (9 Industries)")}</a></li>
+            <li><a href="news.html">${T("新闻中心与选型知识（57 篇索引 / 17 篇全文）", "News & Guides (57 Indexed / 17 Full Text)")}</a></li>
+            <li><a href="about.html">${T("关于我们与资质认证", "About Us & Certifications")}</a></li>
+            <li><a href="contact.html">${T("联系我们与在线留言", "Contact & Online Inquiry")}</a></li>
+            <li><a href="sitemap.xml">${T("XML 站点地图（sitemap.xml）", "XML Sitemap (sitemap.xml)")}</a></li>
           </ul>
         </div>
         <div class="sitemap-card">
-          <h2>10 款核心在展产品</h2>
+          <h2>${T("10 款核心在展产品", "10 Flagship Instruments")}</h2>
           <ul>${DATA.products.map((p) => `<li><a href="product.html?id=${esc(p.id)}">${esc(p.name)}（${esc(p.model)}）</a></li>`).join("")}</ul>
         </div>
         <div class="sitemap-card">
-          <h2>9 个行业客户案例</h2>
+          <h2>${T("9 个行业客户案例", "9 Industry Case Studies")}</h2>
           <ul>${DATA.cases.map((c) => `<li><a href="case.html?id=${esc(c.id)}">${esc(c.title)}</a></li>`).join("")}</ul>
         </div>
         <div class="sitemap-card">
-          <h2>20 篇完整解决方案</h2>
+          <h2>${T("20 篇完整解决方案", "20 Full-Text Solutions")}</h2>
           <ul>${DB.solutionsFull.map((s) => `<li><a href="solution.html?id=${esc(s.id)}">${esc(s.title)}</a></li>`).join("")}</ul>
         </div>
         <div class="sitemap-card">
-          <h2>站内全文资讯（${DB.newsAll.filter((x) => x.hasFullText).length} 篇）</h2>
+          <h2>${IS_EN ? `Full-Text Articles (${DB.newsAll.filter((x) => x.hasFullText).length})` : `站内全文资讯（${DB.newsAll.filter((x) => x.hasFullText).length} 篇）`}</h2>
           <ul>${DB.newsAll.filter((x) => x.hasFullText).map((n) => `<li><a href="article.html?id=${esc(n.id)}">${esc(n.title)}</a></li>`).join("")}</ul>
         </div>
         <div class="sitemap-card">
-          <h2>16 项水质监测细分目录</h2>
-          <ul>${DATA.waterSubcategories.map((w) => `<li><a href="contact.html?subject=${encodeURIComponent("咨询水质仪器：" + w.name)}">${esc(w.name)} →</a></li>`).join("")}</ul>
+          <h2>${T("16 项水质监测细分目录", "16 Water-Quality Subcategories")}</h2>
+          <ul>${DATA.waterSubcategories.map((w) => `<li><a href="contact.html?subject=${encodeURIComponent(T("咨询水质仪器：", "Water Analyzer Inquiry: ") + w.name)}">${esc(w.name)} →</a></li>`).join("")}</ul>
         </div>
       `;
     }
@@ -1303,54 +1314,55 @@
     }
   });
 
-  document.getElementById("copy-address-btn")?.addEventListener("click", () => copyText(DATA.company.address, "公司地址已复制"));
+  document.getElementById("copy-address-btn")?.addEventListener("click", () => copyText(DATA.company.address, T("公司地址已复制", "Address copied")));
 
   /* ------------------------------------------------------------------------
      Global Search Engine (all 10 products, 97 variants, 44 gases, 9 cases,
      20 solutions, 57 news entries, 2 certs, and all 8 main pages)
      ------------------------------------------------------------------------ */
   function queryIndex(raw) {
-    const q = String(raw || "").trim().toLowerCase();
+    const normSub = (v) => String(v || "").toLowerCase().replace(/₀/g,"0").replace(/₁/g,"1").replace(/₂/g,"2").replace(/₃/g,"3").replace(/₄/g,"4").replace(/₅/g,"5").replace(/₆/g,"6").replace(/₇/g,"7").replace(/₈/g,"8").replace(/₉/g,"9");
+    const q = normSub(raw).trim();
     const hits = [];
     const navPages = [
-      { kind: "页面", title: "产品中心（10 款主机 + 97 单气型号）", meta: "products.html", href: "products.html" },
-      { kind: "页面", title: "行业解决方案（20 篇站内全文）", meta: "solutions.html", href: "solutions.html" },
-      { kind: "页面", title: "行业客户案例（9 大行业）", meta: "cases.html", href: "cases.html" },
-      { kind: "页面", title: "新闻中心与选型知识（57 篇）", meta: "news.html", href: "news.html" },
-      { kind: "页面", title: "关于我们与资质认证", meta: "about.html", href: "about.html" },
-      { kind: "页面", title: "联系我们与在线留言", meta: "contact.html", href: "contact.html" },
-      { kind: "页面", title: "完整网站地图", meta: "sitemap.html", href: "sitemap.html" }
+      { kind: T("页面", "Page"), title: T("产品中心（10 款主机 + 97 单气型号）", "Products (10 Flagship + 97 Variants)"), meta: "products.html", href: "products.html" },
+      { kind: T("页面", "Page"), title: T("行业解决方案（20 篇站内全文）", "Solutions (20 Full Texts)"), meta: "solutions.html", href: "solutions.html" },
+      { kind: T("页面", "Page"), title: T("行业客户案例（9 大行业）", "Case Studies (9 Industries)"), meta: "cases.html", href: "cases.html" },
+      { kind: T("页面", "Page"), title: T("新闻中心与选型知识（57 篇）", "News & Guides (57 Indexed)"), meta: "news.html", href: "news.html" },
+      { kind: T("页面", "Page"), title: T("关于我们与资质认证", "About Us & Certifications"), meta: "about.html", href: "about.html" },
+      { kind: T("页面", "Page"), title: T("联系我们与在线留言", "Contact & Online Inquiry"), meta: "contact.html", href: "contact.html" },
+      { kind: T("页面", "Page"), title: T("完整网站地图", "Full Sitemap"), meta: "sitemap.html", href: "sitemap.html" }
     ];
     if (!q) {
       navPages.forEach((p) => hits.push(p));
-      DATA.products.slice(0, 5).forEach((p) => hits.push({ kind: "产品", title: `${p.name}（${p.model}）`, meta: p.categoryLabel, href: `product.html?id=${p.id}` }));
+      DATA.products.slice(0, 5).forEach((p) => hits.push({ kind: T("产品", "Product"), title: IS_EN ? `${p.name} (${p.model})` : `${p.name}（${p.model}）`, meta: p.categoryLabel, href: `product.html?id=${p.id}` }));
       return hits;
     }
     DATA.products.forEach((p) => {
-      if (`${p.name} ${p.model} ${p.categoryLabel} ${p.subcategory} ${p.summary} ${p.description} ${p.specs.flat().join(" ")}`.toLowerCase().includes(q)) {
-        hits.push({ kind: "产品", title: `${p.name}（${p.model}）`, meta: p.categoryLabel, href: `product.html?id=${p.id}` });
+      if (normSub(`${p.name} ${p.model} ${p.categoryLabel} ${p.subcategory} ${p.summary} ${p.description} ${p.specs.flat().join(" ")}`).includes(q)) {
+        hits.push({ kind: T("产品", "Product"), title: IS_EN ? `${p.name} (${p.model})` : `${p.name}（${p.model}）`, meta: p.categoryLabel, href: `product.html?id=${p.id}` });
       }
     });
     DB.productVariants.forEach((v) => {
-      if (v.name.toLowerCase().includes(q)) hits.push({ kind: "单气型号", title: v.name, meta: v.group, href: `product.html?id=${v.refProduct}` });
+      if (normSub(v.name).includes(q)) hits.push({ kind: T("单气型号", "Variant"), title: v.name, meta: v.group, href: `product.html?id=${v.refProduct}` });
     });
     Object.entries(DATA.detectableGases).forEach(([group, gases]) => {
       gases.forEach((g) => {
-        if (g.toLowerCase().includes(q)) hits.push({ kind: "气体", title: g, meta: `${group} · 点击询价`, gas: g });
+        if (normSub(g).includes(q)) hits.push({ kind: T("气体", "Gas"), title: g, meta: `${group} · ${T("点击询价", "Click to inquire")}`, gas: g });
       });
     });
     DATA.cases.forEach((c) => {
-      if (`${c.title} ${c.gases} ${c.summary}`.toLowerCase().includes(q)) hits.push({ kind: "案例", title: c.title, meta: c.groupLabel, href: `case.html?id=${c.id}` });
+      if (normSub(`${c.title} ${c.gases} ${c.summary}`).includes(q)) hits.push({ kind: T("案例", "Case"), title: c.title, meta: c.groupLabel, href: `case.html?id=${c.id}` });
     });
     DB.solutionsFull.forEach((s) => {
-      if (`${s.title} ${s.tag} ${s.summary}`.toLowerCase().includes(q)) hits.push({ kind: "方案", title: s.title, meta: `${s.tag} · ${s.date}`, href: `solution.html?id=${s.id}` });
+      if (normSub(`${s.title} ${s.tag} ${s.summary}`).includes(q)) hits.push({ kind: T("方案", "Solution"), title: s.title, meta: `${s.tag} · ${s.date}`, href: `solution.html?id=${s.id}` });
     });
     DATA.certifications.forEach((c) => {
-      if (`${c.title} ${c.certNo} ${c.marking} ${c.issuer}`.toLowerCase().includes(q)) hits.push({ kind: "证书", title: c.title, meta: c.certNo, href: "about.html#certifications" });
+      if (normSub(`${c.title} ${c.certNo} ${c.marking} ${c.issuer}`).includes(q)) hits.push({ kind: T("证书", "Cert"), title: c.title, meta: c.certNo, href: "about.html#certifications" });
     });
     DB.newsAll.forEach((n) => {
-      if (n.title.toLowerCase().includes(q)) {
-        hits.push({ kind: n.hasFullText ? "全文" : "目录", title: n.title, meta: n.date || n.category, href: `article.html?id=${n.id}`, ext: false });
+      if (normSub(n.title).includes(q)) {
+        hits.push({ kind: n.hasFullText ? T("全文", "Article") : T("目录", "Index"), title: n.title, meta: n.date || n.category, href: `article.html?id=${n.id}`, ext: false });
       }
     });
     navPages.forEach((p) => { if (p.title.toLowerCase().includes(q)) hits.push(p); });
@@ -1358,7 +1370,7 @@
   }
 
   function executeHit(h) {
-    if (h.gas) return goInquiry(`咨询检测气体：${h.gas}`);
+    if (h.gas) return goInquiry(IS_EN ? `Gas Inquiry: ${h.gas}` : `咨询检测气体：${h.gas}`);
     if (h.ext) window.open(h.href, "_blank", "noopener,noreferrer");
     else if (h.href) window.location.href = h.href;
   }
@@ -1374,7 +1386,7 @@
     if (!q || !searchTray || !searchGrid || !searchSummary) { if (searchTray) searchTray.hidden = true; return; }
     const hits = queryIndex(q);
     searchTray.hidden = false;
-    searchSummary.textContent = hits.length ? `“${q}” 找到 ${hits.length} 条结果（展示前 18 条）` : `未找到与“${q}”匹配的内容。`;
+    searchSummary.textContent = hits.length ? (IS_EN ? `${hits.length} result(s) for "${q}" (showing top 18)` : `“${q}” 找到 ${hits.length} 条结果（展示前 18 条）`) : (IS_EN ? `No matches found for "${q}".` : `未找到与“${q}”匹配的内容。`);
     searchGrid.innerHTML = "";
     hits.slice(0, 18).forEach((h) => {
       const el = document.createElement(h.gas ? "button" : "a");
@@ -1401,7 +1413,7 @@
     cmdHits = queryIndex(cmdInput?.value || "").slice(0, 24);
     cmdActive = 0;
     if (!cmdHits.length) {
-      cmdResults.innerHTML = `<p style="padding:1rem;font-size:0.88rem;color:var(--ink-muted);">无匹配结果，请尝试型号（N619 / MN19 / MA19）或气体名（硫化氢 / 氨气）。</p>`;
+      cmdResults.innerHTML = `<p style="padding:1rem;font-size:0.88rem;color:var(--ink-muted);">${T("无匹配结果，请尝试型号（N619 / MN19 / MA19）或气体名（硫化氢 / 氨气）。", "No matches found. Try a model (N619 / MN19 / MA19) or gas (H2S / Ammonia / VOC).")}</p>`;
       return;
     }
     cmdResults.innerHTML = cmdHits.map((h, i) => `
@@ -1454,4 +1466,4 @@
 
   // Sync persisted compare dock on load
   syncCompareUI();
-})();
+});

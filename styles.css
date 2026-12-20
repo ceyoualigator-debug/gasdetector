@@ -2553,3 +2553,42 @@ dialog.dialog-cmd:modal {
 .sol-card h3 a:hover { color: var(--cobalt); }
 .sol-card p { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.62; }
 .sol-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: var(--ink-muted); padding-block-start: 0.6rem; border-block-start: 1px solid #edf1f6; }
+
+/* Bilingual (ZH / EN) Switcher & Zero-FOWT Guard */
+html[data-lang="en"]:not([data-i18n-ready="true"]) body { visibility: hidden; }
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgb(148 184 235 / 0.34);
+  background: rgb(255 255 255 / 0.08);
+  gap: 1px;
+  flex: none;
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: rgb(226 238 255 / 0.82);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.24rem 0.52rem;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+.lang-switch button:hover { color: #fff; background: rgb(255 255 255 / 0.14); }
+html[data-lang="zh"] .lang-switch button[data-lang-switch="zh"],
+html[data-lang="en"] .lang-switch button[data-lang-switch="en"],
+.lang-switch button.is-active {
+  background: #38bdf8;
+  color: #050c17;
+}
+html[data-lang="en"] .lang-switch button[data-lang-switch="zh"],
+html[data-lang="zh"] .lang-switch button[data-lang-switch="en"] {
+  background: transparent;
+  color: rgb(226 238 255 / 0.86);
+}
+.lang-switch-footer { border-color: rgb(148 184 235 / 0.26); }

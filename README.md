@@ -27,9 +27,11 @@ Open `http://127.0.0.1:8765/`.
 ## Shared Assets & Scripts
 
 - `styles.css` — 2027 Obsidian × Porcelain Bento design system using CSS Grid, container queries, logical properties, `clamp()` typography, scroll-progress/view-timeline reveals, scroll-snap carousel, `:user-invalid`/`:user-valid` states, and compact mobile compare dock.
-- `data.js` — Core verified catalog (`window.XSY_DATA`): 10 flagship products, 44 unique detectable gases, 16 water-quality subcategories, 9 cases, 2 scanned certificates, 10 homepage solution highlights, and 10 homepage news highlights.
-- `site-db.js` — Extended archive (`window.XSY_DB`): 20 full-text solutions, 9 full-text cases, 57 news/selection records (17 full-text, 40 external links), and 97 product variant listings.
-- `app.js` — Unified multi-page controller handling `localStorage`-persisted model comparison (`xsy_compare_ids`, up to 3 models), global `⌘K` search palette across all content types, adaptive navigation bar, reader pages, prev/next links, copy helpers, lightbox `<dialog>` modals, and accessible inquiry validation.
+- `data.js` — Core verified Chinese catalog (`window.XSY_DATA`): 10 flagship products, 44 unique detectable gases, 16 water-quality subcategories, 9 cases, 2 scanned certificates, 10 homepage solution highlights, and 10 homepage news highlights.
+- `site-db.js` — Extended verified Chinese archive (`window.XSY_DB`): 20 full-text solutions, 9 full-text cases, 57 news/selection records (17 full-text, 40 directory entries), and 97 product variant listings.
+- `i18n.js` — Complete bilingual (`中文 / EN`) controller: persists preference in `localStorage` (`xsy_lang`), honors `?lang=en` / `?lang=zh` URL parameters for shareable links, updates `<html lang>` / `<title>` / `<meta description>` / SVG text / DOM strings, and dynamically loads English packs only when English is active (zero extra payload for Chinese visitors).
+- `data-en.js` & `site-db-en.js` — Full technical English translations of all 10 flagship products (including specs & `MN19-MT` table), 44 gases, 16 water subcategories, 9 full-text cases, 2 certificates, 20 full-text solutions, 57 news entries (17 full-text), and 97 single-gas variants—with every model number, spec value, certificate number, standard code, and date preserved verbatim.
+- `app.js` — Unified multi-page controller handling `localStorage`-persisted model comparison (`xsy_compare_ids`, up to 3 models), global `⌘K` search palette across all content types (including subscript-normalized queries like `H2S` → `H₂S`), adaptive navigation bar, reader pages, prev/next links, copy helpers, lightbox `<dialog>` modals, and accessible inquiry validation.
 - `assets/img/` — Optimized WebP + PNG/JPG imagery (`logo.png`, `qr-wechat.png`, real product photos, both certificate scans, `prod-210-water-spec.png`, `prod-58-alt`, 4 real case photos, and 5 replacement documentary scene images).
 
 ## Transparency & Open Items for Site Owner
