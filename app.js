@@ -2,10 +2,11 @@
   "use strict";
 
   const IS_EN = Boolean(window.XSY_I18N?.isEn);
+  const ASSET_ROOT = window.XSY_ROOT || "";
   const T = (zh, en) => (IS_EN ? en : zh);
   const ALL_LABEL = T("全部", "All");
   const DATA = window.XSY_DATA;
-  const DB = window.XSY_DB || { solutionsFull: [], casesFull: {}, newsAll: [], productVariants: [] };
+  let DB = window.XSY_DB || { solutionsFull: [], casesFull: {}, newsAll: [], productVariants: [] };
   if (!DATA) return;
 
   const PAGE = document.body.dataset.page || "home";
@@ -69,9 +70,10 @@
     const loadAttr = lazy ? 'loading="lazy" decoding="async"' : 'decoding="async"';
     const classAttr = cls ? `class="${esc(cls)}"` : "";
     const dimAttrs = item.w && item.h ? `width="${item.w}" height="${item.h}"` : "";
-    const imgTag = `<img src="${esc(`${item.imgBase}.${item.imgExt}`)}" alt="${esc(item.alt)}" ${dimAttrs} ${classAttr} ${loadAttr} ${attrs}>`;
+    const base = item.imgBase.startsWith("http") ? item.imgBase : `${ASSET_ROOT}${item.imgBase}`;
+    const imgTag = `<img src="${esc(`${base}.${item.imgExt}`)}" alt="${esc(item.alt)}" ${dimAttrs} ${classAttr} ${loadAttr} ${attrs}>`;
     if (item.onlyOrig) return imgTag;
-    return `<picture><source type="image/webp" srcset="${esc(item.imgBase)}.webp">${imgTag}</picture>`;
+    return `<picture><source type="image/webp" srcset="${esc(base)}.webp">${imgTag}</picture>`;
   }
 
   function renderProseParagraphs(lines) {
@@ -94,7 +96,7 @@
   const siteMenu = document.getElementById("site-menu");
   let lastHeaderWidth = 0;
 
-  const desktopNavMq = window.matchMedia("(min-width: 920px)");
+  const desktopNavMq = window.matchMedia("(min-width: 1000px)");
 
   function syncHeaderLayout(force = false) {
     if (!header || !headerInner || !siteMenu) return;
@@ -354,7 +356,7 @@
     document.getElementById("cert-dialog-title").textContent = c.title;
     document.getElementById("cert-dialog-no").textContent = IS_EN ? `Certificate No.: ${c.certNo}` : `证书编号：${c.certNo}`;
     const certOrigLink = document.getElementById("cert-orig-link");
-    if (certOrigLink) certOrigLink.href = `${c.imgBase}.${c.imgExt}`;
+    if (certOrigLink) certOrigLink.href = `${ASSET_ROOT}${c.imgBase}.${c.imgExt}`;
     document.getElementById("cert-dialog-body").innerHTML = `
       ${pictureHTML(c, { lazy: false, cls: "cert-full-img" })}
       <div class="table-scroll">
@@ -394,7 +396,7 @@
         </div>
         <div class="product-actions">
           <a class="btn btn-secondary btn-sm" href="product.html?id=${esc(p.id)}">${T("查看详情页", "Details")}</a>
-          <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="${IS_EN ? `Inquiry: ${esc(p.name)} (${esc(p.model)})` : `咨询 ${esc(p.name)}（${esc(p.model)}）`}">${T("询价", "Quote")}</button>
+          <button type="button" class="btn btn-primary btn-sm" data-rfq-quick="${esc(p.id)}">${T("+ RFQ", "+ RFQ")}</button>
         </div>
       </article>
     `;
@@ -999,7 +1001,7 @@
           <h3 class="variant-name">${esc(v.name)}</h3>
           <div class="variant-actions">
             <a href="product.html?id=${esc(v.refProduct)}">${T("参考主机参数", "Host Specs")}</a>
-            <button type="button" class="btn btn-ghost btn-xs" style="min-block-size:24px;padding:0 0.35rem;" data-inquire-subject="${IS_EN ? `Variant Quote: ${esc(v.name)}` : `询价单气型号：${esc(v.name)}`}">${T("询价", "Quote")}</button>
+            <button type="button" class="btn btn-ghost btn-xs" style="min-block-size:24px;padding:0 0.35rem;" data-rfq-variant="${esc(v.id)}" data-rfq-vname="${esc(v.name)}" data-rfq-vgroup="${esc(v.group)}">${T("+ RFQ", "+ RFQ")}</button>
           </div>
         </article>
       `).join("") || `<p class="field-hint">${IS_EN ? `No variant matched "${esc(q)}".` : `未找到匹配“${esc(q)}”的单气型号。`}</p>`;
@@ -1025,7 +1027,7 @@
   const printLetterheadHTML = () => `
     <div class="print-letterhead" aria-hidden="true">
       <div style="display:flex;align-items:center;gap:0.75rem;">
-        <img src="assets/img/logo.png" alt="">
+        <img src="${ASSET_ROOT}assets/img/logo.png" alt="">
         <div>
           <strong style="font-size:11pt;color:#0b1b33;">${esc(DATA.company.name)}</strong><br>
           <span>${esc(DATA.company.address)}</span>
@@ -1072,7 +1074,7 @@
     if (root) {
       const featuresHTML = p.features.length ? `<section class="side-card" style="padding:1.5rem;"><h2 style="font-size:1.15rem;color:var(--navy);font-weight:800;">${T("主要特点", "Key Features")}</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>` : "";
       const waterTableHTML = p.waterTable ? `<div class="table-scroll"><table class="spec-table"><caption>${T("MN19-MT 多参数传感器指标（自原官网参数图提取）", "MN19-MT Multi-Parameter Sensor Specs (extracted from spec sheet)")}</caption><thead><tr><th scope="col">${T("监测参数", "Parameter")}</th><th scope="col">${T("检测原理", "Principle")}</th><th scope="col">${T("检测范围", "Range")}</th><th scope="col">${T("响应时间", "Response")}</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>` : "";
-      const diagramHTML = p.diagram ? `<figure class="diagram-figure"><picture><source type="image/webp" srcset="${esc(p.diagram.imgBase)}.webp"><img src="${esc(p.diagram.imgBase)}.${esc(p.diagram.imgExt)}" alt="${esc(p.diagram.caption)}" width="${p.diagram.w}" height="${p.diagram.h}" loading="lazy"></picture><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : "";
+      const diagramHTML = p.diagram ? `<figure class="diagram-figure"><picture><source type="image/webp" srcset="${ASSET_ROOT}${esc(p.diagram.imgBase)}.webp"><img src="${ASSET_ROOT}${esc(p.diagram.imgBase)}.${esc(p.diagram.imgExt)}" alt="${esc(p.diagram.caption)}" width="${p.diagram.w}" height="${p.diagram.h}" loading="lazy"></picture><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : "";
       const related = DATA.products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 3);
       const relatedAll = related.length ? related : DATA.products.filter((x) => x.id !== p.id).slice(0, 3);
 
@@ -1090,7 +1092,7 @@
             <p style="font-size:0.98rem;line-height:1.8;color:var(--ink-body);">${esc(p.description)}</p>
             <div class="spec-pills">${p.highlights.map((h) => `<span class="spec-pill">${esc(h)}</span>`).join("")}</div>
             <div class="pdp-actions">
-              <button type="button" class="btn btn-primary" data-inquire-subject="${IS_EN ? `Inquiry: ${esc(p.name)} (${esc(p.model)})` : `咨询 ${esc(p.name)}（${esc(p.model)}）`}">${T("询价此型号", "Request Quote")}</button>
+              <button type="button" class="btn btn-primary" data-rfq-quick="${esc(p.id)}">${T("+ 加入 RFQ 清单", "+ Add to RFQ")}</button>
               <button type="button" class="btn btn-secondary" data-toggle-compare="${esc(p.id)}" data-cmp-label="${T("+ 加入对比", "+ Compare")}" aria-pressed="false">${T("+ 加入对比", "+ Compare")}</button>
               <button type="button" class="btn btn-secondary" id="pdp-print-btn">${T("打印 / 导出 PDF", "Print / PDF Datasheet")}</button>
               <a class="btn btn-ghost" href="products.html">${T("返回产品中心", "Back to Products")}</a>
@@ -1447,6 +1449,7 @@
     const q = normSub(raw).trim();
     const hits = [];
     const navPages = [
+      { kind: T("页面", "Page"), title: T("工程工具箱（换算器 · 工艺图 · 配置器）", "Engineering Tools (Converter · Process Maps · Configurator)"), meta: "tools.html", href: "tools.html" },
       { kind: T("页面", "Page"), title: T("产品中心（10 款主机 + 97 单气型号）", "Products (10 Flagship + 97 Variants)"), meta: "products.html", href: "products.html" },
       { kind: T("页面", "Page"), title: T("行业解决方案（20 篇站内全文）", "Solutions (20 Full Texts)"), meta: "solutions.html", href: "solutions.html" },
       { kind: T("页面", "Page"), title: T("行业客户案例（9 大行业）", "Case Studies (9 Industries)"), meta: "cases.html", href: "cases.html" },
@@ -1506,7 +1509,10 @@
   function runSearch(raw) {
     const q = String(raw || "").trim();
     if (!q || !searchTray || !searchGrid || !searchSummary) { if (searchTray) searchTray.hidden = true; return; }
-    const hits = queryIndex(q);
+    window.XSY_I18N?.ensureDb?.().then((loaded) => { if (loaded) DB = loaded; const hits = queryIndex(q); renderInlineHits(q, hits); });
+    renderInlineHits(q, queryIndex(q));
+  }
+  function renderInlineHits(q, hits) {
     searchTray.hidden = false;
     searchSummary.textContent = hits.length ? (IS_EN ? `${hits.length} result(s) for "${q}" (showing top 18)` : `“${q}” 找到 ${hits.length} 条结果（展示前 18 条）`) : (IS_EN ? `No matches found for "${q}".` : `未找到与“${q}”匹配的内容。`);
     searchGrid.innerHTML = "";
@@ -1550,6 +1556,7 @@
     if (!cmdDialog || cmdDialog.open) return;
     cmdDialog.showModal();
     renderCmdResults();
+    window.XSY_I18N?.ensureDb?.().then((loaded) => { if (loaded) { DB = loaded; renderCmdResults(); } });
     cmdInput?.focus();
   }
   document.getElementById("cmd-open-btn")?.addEventListener("click", openCmdPalette);
@@ -1585,6 +1592,128 @@
     cmdDialog?.close();
     if (chosen) executeHit(chosen);
   });
+
+  /* ------------------------------------------------------------------------
+     Control-Room Dark Mode, Persistent RFQ Basket & Offline PWA Registration
+     ------------------------------------------------------------------------ */
+  const syncThemeButtons = () => {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.textContent = isDark ? "☀" : "☾";
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    });
+  };
+  document.addEventListener("click", (e) => {
+    const tBtn = e.target.closest("[data-theme-toggle]");
+    if (!tBtn) return;
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("xsy_theme", next); } catch {}
+    syncThemeButtons();
+  });
+  syncThemeButtons();
+
+  const RFQ_KEY = "xsy_rfq_items";
+  let rfqItems = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(RFQ_KEY) || "[]");
+    if (Array.isArray(saved)) rfqItems = saved;
+  } catch {}
+  const saveRfq = () => { try { localStorage.setItem(RFQ_KEY, JSON.stringify(rfqItems)); } catch {} };
+  const syncRfqBadges = () => {
+    const total = rfqItems.reduce((s, x) => s + (Number(x.qty) || 1), 0);
+    document.querySelectorAll("[data-rfq-count]").forEach((el) => {
+      el.textContent = String(total);
+      el.setAttribute("data-empty", total === 0 ? "true" : "false");
+    });
+  };
+  const rfqDialog = document.getElementById("rfq-dialog");
+  const rfqBody = document.getElementById("rfq-dialog-body");
+  const renderRfqModal = () => {
+    if (!rfqBody) return;
+    if (!rfqItems.length) {
+      rfqBody.innerHTML = `<p class="field-hint">${T("RFQ 清单为空。可在产品卡片、产品详情页、单气目录或工程配置器中点击“+ RFQ”添加。", "Your RFQ basket is empty. Click \"+ RFQ\" on any product, variant, or configurator build.")}</p>`;
+      return;
+    }
+    rfqBody.innerHTML = `
+      <div class="table-scroll">
+        <table class="spec-table">
+          <thead><tr><th scope="col">${T("项目 / 型号", "Item / Model")}</th><th scope="col">${T("配置备注", "Notes")}</th><th scope="col">${T("数量", "Qty")}</th><th scope="col">${T("操作", "Remove")}</th></tr></thead>
+          <tbody>
+            ${rfqItems.map((it, idx) => `
+              <tr>
+                <th scope="row">${esc(it.name)}<br><span class="mono" style="font-size:0.74rem;color:var(--cobalt);">${esc(it.model || "")}</span></th>
+                <td>${esc(it.note || "—")}</td>
+                <td><div class="qty-stepper"><button type="button" data-rfq-dec="${idx}" aria-label="${T("减少", "Decrease")}">−</button><span>${it.qty}</span><button type="button" data-rfq-inc="${idx}" aria-label="${T("增加", "Increase")}">+</button></div></td>
+                <td><button type="button" class="btn btn-ghost btn-xs" data-rfq-del="${idx}">×</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+  const rfqToText = () => rfqItems.map((it, i) => `${i + 1}. ${it.name} (${it.model || "-"}) × ${it.qty}${it.note ? ` [${it.note}]` : ""}`).join("\n");
+  const rfqToCsv = () => {
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [[T("序号", "#"), T("产品名称", "Product"), T("型号", "Model"), T("数量", "Qty"), T("备注", "Notes")]];
+    rfqItems.forEach((it, i) => rows.push([i + 1, it.name, it.model || "", it.qty, it.note || ""]));
+    return "\uFEFF" + rows.map((r) => r.map(q).join(",")).join("\r\n");
+  };
+  const addRfqItem = ({ id, name, model = "", note = "", qty = 1 }) => {
+    const key = String(id || `${name}-${model}-${note}`);
+    const existing = rfqItems.find((x) => x.id === key);
+    if (existing) existing.qty = (Number(existing.qty) || 1) + (Number(qty) || 1);
+    else rfqItems.push({ id: key, name, model, note, qty: Math.max(1, Number(qty) || 1) });
+    saveRfq();
+    syncRfqBadges();
+    showToast(T(`已加入 RFQ 清单（${rfqItems.length} 项）`, `Added to RFQ basket (${rfqItems.length} item(s))`));
+  };
+  window.XSY_RFQ = { add: addRfqItem, items: () => rfqItems.slice() };
+
+  document.addEventListener("click", (e) => {
+    const qBtn = e.target.closest("[data-rfq-quick]");
+    if (qBtn) {
+      const p = DATA.products.find((x) => x.id === qBtn.dataset.rfqQuick);
+      if (p) addRfqItem({ id: p.id, name: p.name, model: p.model });
+      return;
+    }
+    const vBtn = e.target.closest("[data-rfq-variant]");
+    if (vBtn) {
+      addRfqItem({ id: vBtn.dataset.rfqVariant, name: vBtn.dataset.rfqVname, model: T("单气定制", "Single-Gas"), note: vBtn.dataset.rfqVgroup });
+      return;
+    }
+    const openRfq = e.target.closest("[data-open-rfq]");
+    if (openRfq && rfqDialog) { renderRfqModal(); rfqDialog.showModal(); return; }
+    const dec = e.target.closest("[data-rfq-dec]");
+    if (dec) { const i = Number(dec.dataset.rfqDec); if (rfqItems[i]) { rfqItems[i].qty = Math.max(1, rfqItems[i].qty - 1); saveRfq(); syncRfqBadges(); renderRfqModal(); } return; }
+    const inc = e.target.closest("[data-rfq-inc]");
+    if (inc) { const i = Number(inc.dataset.rfqInc); if (rfqItems[i]) { rfqItems[i].qty += 1; saveRfq(); syncRfqBadges(); renderRfqModal(); } return; }
+    const del = e.target.closest("[data-rfq-del]");
+    if (del) { rfqItems.splice(Number(del.dataset.rfqDel), 1); saveRfq(); syncRfqBadges(); renderRfqModal(); }
+  });
+  document.getElementById("rfq-clear-btn")?.addEventListener("click", () => { rfqItems = []; saveRfq(); syncRfqBadges(); renderRfqModal(); showToast(T("已清空 RFQ 清单", "RFQ basket cleared")); });
+  document.getElementById("rfq-copy-btn")?.addEventListener("click", () => copyText(rfqToText(), T("RFQ 清单已复制", "RFQ list copied")));
+  document.getElementById("rfq-csv-btn")?.addEventListener("click", () => {
+    if (!rfqItems.length) return;
+    const blob = new Blob([rfqToCsv()], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = IS_EN ? "xinshiyuan-rfq-list.csv" : "芯世源-RFQ询价清单.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    showToast(T("已导出 CSV 文件", "CSV exported"));
+  });
+  document.getElementById("rfq-send-btn")?.addEventListener("click", () => {
+    if (!rfqItems.length) return;
+    rfqDialog?.close();
+    goInquiry(IS_EN ? `Project RFQ (${rfqItems.length} item(s))` : `项目 RFQ 清单询价（共 ${rfqItems.length} 项）`, rfqToText());
+  });
+  syncRfqBadges();
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+    navigator.serviceWorker.register(`${ASSET_ROOT}sw.js`).catch(() => {});
+  }
 
   // Sync persisted compare dock on load
   syncCompareUI();

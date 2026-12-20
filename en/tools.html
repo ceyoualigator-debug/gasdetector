@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Tools (Gas Converter · Process Maps · Configurator) | Xinshiyuan Tech</title>
+  <meta name="description" content="Free online engineering tools: ppm ↔ mg/m³ &amp; %LEL gas converter, interactive facility process maps, and verified instrument configurator with CSV/PDF RFQ export.">
+  <meta name="theme-color" content="#050c17">
+  <link rel="canonical" href="https://ceyoualigator-debug.github.io/gasdetector/en/tools.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ceyoualigator-debug.github.io/gasdetector/tools.html">
+  <link rel="alternate" hreflang="en" href="https://ceyoualigator-debug.github.io/gasdetector/en/tools.html">
+  <link rel="alternate" hreflang="x-default" href="https://ceyoualigator-debug.github.io/gasdetector/tools.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="厦门市芯世源科技有限公司 · Xinshiyuan Tech">
+  <meta property="og:title" content="Engineering Tools (Gas Converter · Process Maps · Configurator) | Xinshiyuan Tech">
+  <meta property="og:description" content="ppm ↔ mg/m³ &amp; %LEL gas converter, interactive facility process maps, and instrument configurator.">
+  <meta property="og:url" content="https://ceyoualigator-debug.github.io/gasdetector/en/tools.html">
+  <meta property="og:image" content="https://ceyoualigator-debug.github.io/gasdetector/assets/img/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Engineering Tools | Xinshiyuan Tech">
+  <meta name="twitter:description" content="ppm ↔ mg/m³ 与 %LEL 气体换算器、交互式工艺监测图与仪表配置器。">
+  <meta name="twitter:image" content="https://ceyoualigator-debug.github.io/gasdetector/assets/img/og-cover.jpg">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="../assets/img/logo.png">
+  <script>window.XSY_ROOT="../";window.XSY_STATIC_EN=true;window.XSY_LANG="en";(function(){var d=document.documentElement;d.lang="en";d.dataset.lang="en";try{var th=localStorage.getItem("xsy_theme");if(th==="dark"||(!th&&matchMedia("(prefers-color-scheme: dark)").matches))d.dataset.theme="dark";else d.dataset.theme="light"}catch(e){}d.dataset.i18nReady="true"})();</script>
+  <link rel="stylesheet" href="../styles.css?v=20261221e">
+</head>
+<body data-page="tools" data-needs-db="true">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <noscript><div class="noscript-banner">Enable JavaScript for interactive tools, search, and RFQ basket. You can still call <strong>4000-777189</strong> or email <strong>208014933@qq.com</strong>。</div></noscript>
+
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-meta">
+        <span><span class="utility-dot" aria-hidden="true"></span> Welcome to Xiamen Xinshiyuan Technology Co., Ltd.</span>
+        <span>Hours: Mon – Fri</span>
+      </div>
+      <div class="utility-links">
+        <a href="tel:4000777189" class="tabular" style="font-weight:700;">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Toll-Free Hotline: 4000-777189
+        </a>
+        <a href="tools.html">Tools</a>
+        <a href="sitemap.html">Sitemap</a>
+        <button type="button" class="theme-toggle" id="theme-toggle-btn" data-theme-toggle aria-label="Toggle dark/light theme" title="Toggle dark/light theme">☾</button>
+        <div class="lang-switch" role="group" aria-label="Language" translate="no"><button type="button" data-lang-switch="zh" aria-pressed="false">中文</button><button type="button" data-lang-switch="en" aria-pressed="true" class="is-active">EN</button></div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Xiamen Xinshiyuan Technology Co., Ltd. Home">
+        <img class="brand-logo" src="../assets/img/logo.png" alt="Xinshiyuan Technology" width="166" height="60">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-name">Xiamen Xinshiyuan Technology Co., Ltd.</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <button class="menu-button" id="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="solutions.html">Solutions</a></li>
+          <li><a href="cases.html">Cases</a></li>
+          <li><a href="news.html">News</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open site-wide quick search (Ctrl+K or Cmd+K)">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search</span>
+          <span class="kbd" aria-hidden="true">⌘K</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm rfq-header-btn" id="rfq-open-header" data-open-rfq aria-label="Open RFQ quote basket">RFQ <span class="rfq-badge" data-rfq-count>0</span></button>
+        <a class="btn btn-primary btn-sm header-cta" href="contact.html#inquiry">Get a Quote</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Engineering Tools</span></nav>
+        <h1>Engineering Tools</h1>
+        <p class="page-hero-desc">Offline-ready gas unit converter, interactive facility monitoring maps, and verified host configurator with RFQ basket CSV/PDF export.</p>
+        <div class="page-hero-stats">
+          <a href="#converter" style="color:inherit;text-decoration:none;">ppm ↔ mg/m³ Converter</a>
+          <a href="#process-map" style="color:inherit;text-decoration:none;">4 Process Maps</a>
+          <a href="#configurator" style="color:inherit;text-decoration:none;">Host Configurator</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 1: Gas Unit Converter -->
+    <section class="section" id="converter" aria-labelledby="conv-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Reference Calculator · Offline Ready</span>
+            <h2 class="section-title" id="conv-heading">ppm ↔ mg/m³ &amp; %LEL Gas Unit Converter</h2>
+            <p class="section-subtitle">Uses the ideal gas law (Vm = 22.414 × (T+273.15)/273.15 × 101.325/P). Physical constants for reference only; verify alarm thresholds against site safety codes.</p>
+          </div>
+        </div>
+        <div class="tool-panel" id="gas-converter-root"></div>
+      </div>
+    </section>
+
+    <!-- Tool 2: Interactive Process Map -->
+    <section class="section section-obsidian" id="process-map" aria-labelledby="pmap-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Interactive Facility Process Map</span>
+            <h2 class="section-title" id="pmap-heading">Interactive Facility Monitoring Process Maps</h2>
+            <p class="section-subtitle">Click any monitoring zone to inspect target gases or water parameters, matching instruments, and linked case studies.</p>
+          </div>
+        </div>
+        <div class="filter-chips" id="pmap-tabs" role="tablist" aria-label="Select facility process scenario" style="margin-block-end:1.25rem;"></div>
+        <div class="pmap-grid">
+          <div class="pmap-canvas" id="pmap-svg-wrap"></div>
+          <aside class="pmap-inspector" id="pmap-inspector" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 3: Guided Instrument Configurator -->
+    <section class="section section-white" id="configurator" aria-labelledby="cfg-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Verified Spec Configurator</span>
+            <h2 class="section-title" id="cfg-heading">Verified Instrument Configurator</h2>
+            <p class="section-subtitle">All options come strictly from published specs—no fabricated SKUs or pricing. Add configured items straight to your RFQ basket or print as PDF.</p>
+          </div>
+        </div>
+        <div class="tool-panel" id="configurator-root"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-badge">
+            <img src="../assets/img/logo.png" alt="Xinshiyuan Technology" width="144" height="52" loading="lazy">
+          </div>
+          <p class="footer-desc">Xiamen Xinshiyuan Technology Co., Ltd. — rooted in "Safety + Environment," delivering gas detection, dust monitoring, water-quality analyzers, and system integration.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">Products (10 Flagship + 97 Single-Gas)</a></li>
+            <li><a href="solutions.html">Solutions (20 Full Texts)</a></li>
+            <li><a href="cases.html">Case Studies (9 Industries)</a></li>
+            <li><a href="news.html">News &amp; Selection Guides</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company &amp; Index</h4>
+          <ul>
+            <li><a href="tools.html">Engineering Tools</a></li>
+            <li><a href="about.html">About Us &amp; Certifications</a></li>
+            <li><a href="contact.html">Contact &amp; Online Inquiry</a></li>
+            <li><a href="sitemap.html">Full Sitemap</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li class="tabular">Tel:<a href="tel:4000777189">4000-777189</a></li>
+            <li class="tabular">Mobile:<a href="tel:18144145161">18144145161</a> (Zitong)</li>
+            <li>Email:<a href="mailto:208014933@qq.com">208014933@qq.com</a></li>
+            <li>Address: Unit 1109–1110, Bldg C02, Software Park Phase III, Torch High-Tech Zone, Jimei District, Xiamen, China</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Original Site Copyright: Copyright © 2012-2018 厦门风寰网络科技 (Xiamen Fenghuan Network Tech) All Rights Reserved</span>
+        <div class="footer-legal-links">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="tabular">ICP Filing: 闽ICP备2022010290号-1</a>
+          <a href="sitemap.html">Sitemap</a>
+          <div class="lang-switch lang-switch-footer" role="group" aria-label="Language" translate="no"><button type="button" data-lang-switch="zh" aria-pressed="false">中文</button><button type="button" data-lang-switch="en" aria-pressed="true" class="is-active">EN</button></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="compare-dock" id="compare-dock" hidden role="region" aria-label="Model comparison dock">
+    <div class="compare-dock-pills" id="compare-dock-pills"></div>
+    <button type="button" class="btn btn-glow btn-xs" id="open-compare-btn">Compare Side-by-Side</button>
+    <button type="button" class="btn btn-glass btn-xs" id="clear-compare-btn">Clear</button>
+  </div>
+
+  <div class="fab-group">
+    <button type="button" class="fab-btn fab-top" id="back-to-top" aria-label="Back to top" hidden>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+    <button type="button" class="fab-btn" popovertarget="support-popover" popovertargetaction="toggle" aria-controls="support-popover">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="fab-label">Support</span>
+    </button>
+  </div>
+
+  <div id="support-popover" class="support-popover" popover="auto" role="region" aria-label="Quick contact and live support">
+    <div class="support-popover-head">
+      <h2>Customer &amp; Engineering Support</h2>
+      <button type="button" class="dialog-close" data-close-support aria-label="Close support popover">×</button>
+    </div>
+    <p style="font-size:0.84rem;color:var(--ink-muted);">Product selection guidance, site integration advice, and after-sales support.</p>
+    <div style="display:grid;gap:0.5rem;">
+      <a class="btn btn-primary btn-sm" href="https://p.qiao.baidu.com/cps/chat?siteId=18584503&userId=43441213&siteToken=5bd0e645aff4b88fc0aaa57b948a345a" target="_blank" rel="noopener noreferrer">Open Live Chat (Baidu Shangqiao)</a>
+      <a class="btn btn-secondary btn-sm tabular" href="tel:4000777189">Call 4000-777189</a>
+      <a class="btn btn-ghost btn-sm" href="contact.html#inquiry" data-close-support>Submit an Inquiry</a>
+    </div>
+    <div class="support-qr">
+      <img src="../assets/img/qr-wechat.png" alt="WeChat QR code" width="64" height="64" loading="lazy">
+      <div><strong>Scan to follow on WeChat</strong><br>Hours: Mon – Fri · Contact: Zitong</div>
+    </div>
+  </div>
+
+  <dialog id="cmd-dialog" class="dialog-cmd" closedby="any" aria-label="Site-wide quick search">
+    <div class="cmd-input-bar">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--cobalt);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="cmd-input" class="cmd-input" placeholder="Search 107 products, 44 gases, 20 solutions, 9 cases, 57 articles…" autocomplete="off" aria-label="输入关键词快速跳转">
+      <button type="button" class="dialog-close" onclick="this.closest('dialog').close()" aria-label="Close command palette">×</button>
+    </div>
+    <div class="cmd-results" id="cmd-results" role="listbox" aria-label="Quick jump results"></div>
+    <div class="cmd-foot">
+      <span>↑↓ Navigate</span>
+      <span>↵ Open</span>
+      <span>Esc Close</span>
+      <span>Press ⌘K / Ctrl+K anytime</span>
+    </div>
+  </dialog>
+
+  <dialog id="rfq-dialog" class="dialog-wide" closedby="any" aria-labelledby="rfq-dialog-title">
+    <div class="dialog-head">
+      <div><h1 id="rfq-dialog-title">RFQ Quote Basket</h1><span class="field-hint">Adjust quantities, export CSV, or pre-fill the inquiry form</span></div>
+      <form method="dialog"><button class="dialog-close" aria-label="Close RFQ basket dialog">×</button></form>
+    </div>
+    <div class="dialog-body" id="rfq-dialog-body"></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-ghost btn-sm" id="rfq-clear-btn">Clear Basket</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="rfq-csv-btn">Export CSV</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="rfq-copy-btn">Copy List</button>
+      <button type="button" class="btn btn-primary btn-sm" id="rfq-send-btn">Send to Inquiry Form</button>
+    </div>
+  </dialog>
+
+  <dialog id="compare-dialog" class="dialog-wide" closedby="any" aria-labelledby="compare-dialog-title">
+    <div class="dialog-head">
+      <div><h1 id="compare-dialog-title">Side-by-Side Spec Comparison</h1><span class="field-hint">All data verified from published specifications and certificate scans</span></div>
+      <form method="dialog"><button class="dialog-close" aria-label="Close comparison dialog">×</button></form>
+    </div>
+    <div class="dialog-body" id="compare-dialog-body"></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-primary btn-sm" id="compare-inquire-btn">Quote Selected Models</button>
+      <form method="dialog"><button class="btn btn-secondary btn-sm">Close</button></form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="../data.js"></script>
+  <script defer src="../site-db.js"></script>
+  <script defer src="../i18n.js?v=20261221e"></script>
+  <script defer src="../app.js?v=20261221e"></script>
+  <script defer src="../tools.js?v=20261221e"></script>
+</body>
+</html>

@@ -4,7 +4,10 @@
 (function () {
   "use strict";
 
+  const ROOT = window.XSY_ROOT || "";
+  const IN_EN_DIR = /\/en(\/|$)/.test(location.pathname) || Boolean(window.XSY_STATIC_EN);
   const DETECTED = (() => {
+    if (IN_EN_DIR) return "en";
     const m = location.search.match(/[?&]lang=(en|zh)\b/i);
     if (m) {
       const l = m[1].toLowerCase();
@@ -348,7 +351,20 @@
     "筛选气体名称": "Filter gas names",
     "筛选气体检测仪": "Filter gas detectors",
     "筛选粉尘检测仪": "Filter dust monitors",
-    "输入关键词快速跳转": "Type a keyword to jump"
+    "输入关键词快速跳转": "Type a keyword to jump",
+    "工程工具": "Tools",
+    "工程工具箱": "Engineering Tools",
+    "RFQ 询价清单": "RFQ Quote Basket",
+    "清空清单": "Clear Basket",
+    "导出 CSV": "Export CSV",
+    "复制清单": "Copy List",
+    "带入询价表单": "Send to Inquiry Form",
+    "支持调整数量、导出 CSV 表格或带入联系表单": "Adjust quantities, export CSV, or pre-fill the inquiry form",
+    "请启用 JavaScript 以使用交互式换算器、选型向导、RFQ 清单与检索功能。您仍可致电": "Enable JavaScript for interactive tools, search, and RFQ basket. You can still call",
+    "或发邮件至": "or email",
+    "Esc 关闭": "Esc Close",
+    "工程工具箱（气体单位换算 · 工艺图 · 配置器） | 厦门市芯世源科技有限公司": "Engineering Tools (Gas Converter · Process Maps · Configurator) | Xinshiyuan Tech",
+    "离线可用的气体浓度单位换算器、交互式典型工艺监测站点图，以及基于公开参数的主机配置生成器（支持加入 RFQ 清单并导出 CSV / 打印 PDF）。": "Offline-ready gas unit converter, interactive facility monitoring maps, and verified host configurator with RFQ basket CSV/PDF export."
   };
 
   /* Exact static attribute map */
@@ -411,7 +427,11 @@
     "浏览厦门市芯世源科技有限公司覆盖石油石化、无人机大气监测、食品冷链、粮仓熏蒸、车间粉尘、污水厂、航空航天、地下管廊及仓储行业的 9 个完整案例。": "Explore 9 industry case studies across petrochemical, drone air monitoring, cold chain, grain silos, workshop dust, wastewater, aerospace, tunnels, and warehousing.",
     "联系厦门市芯世源科技有限公司：全国热线 4000-777189，手机 18144145161（紫桐），邮箱 208014933@qq.com，厦门火炬高新区软件园三期C02栋1109-1110单元。": "Contact Xiamen Xinshiyuan Technology: Hotline 4000-777189, Mobile +86 181-4414-5161 (Zitong), Email 208014933@qq.com, Software Park Phase III, Xiamen.",
     "阅读厦门市芯世源科技有限公司技术资讯与仪器选型知识完整正文。": "Read technical articles and instrument selection guides from Xiamen Xinshiyuan Technology.",
-    "阅读厦门市芯世源科技有限公司行业监测与系统集成解决方案完整正文。": "Read full-text monitoring and system integration solutions from Xiamen Xinshiyuan Technology."
+    "阅读厦门市芯世源科技有限公司行业监测与系统集成解决方案完整正文。": "Read full-text monitoring and system integration solutions from Xiamen Xinshiyuan Technology.",
+    "切换深色/浅色主题": "Toggle dark/light theme",
+    "打开询价清单": "Open RFQ quote basket",
+    "关闭询价清单弹窗": "Close RFQ basket dialog",
+    "工艺场景切换": "Select facility process scenario"
   };
 
   function applyDomTranslations() {
@@ -469,23 +489,66 @@
         if (target === DETECTED) return;
         try { localStorage.setItem("xsy_lang", target); } catch {}
         const u = new URL(location.href);
-        if (target === "en") u.searchParams.set("lang", "en");
-        else u.searchParams.delete("lang");
+        if (IN_EN_DIR && target === "zh") {
+          u.pathname = u.pathname.replace(/\/en(\/|$)/, "/");
+          u.searchParams.delete("lang");
+        } else if (!IN_EN_DIR && target === "en") {
+          const fname = u.pathname.endsWith("/") ? "index.html" : u.pathname.split("/").pop();
+          const dir = u.pathname.replace(/[^/]*$/, "");
+          u.pathname = `${dir}en/${fname || "index.html"}`;
+          u.searchParams.delete("lang");
+        } else if (target === "en") {
+          u.searchParams.set("lang", "en");
+        } else {
+          u.searchParams.delete("lang");
+        }
         location.href = u.toString();
       });
     });
   }
 
+  let dbLoaded = Boolean(window.XSY_DB && (!isEn || window.XSY_DB_EN));
+  let dbPromise = null;
+  function ensureDb() {
+    if (dbLoaded) return Promise.resolve(window.XSY_DB);
+    if (dbPromise) return dbPromise;
+    const src = isEn ? `${ROOT}site-db-en.js` : `${ROOT}site-db.js`;
+    dbPromise = loadScript(src).then(() => {
+      if (isEn && window.XSY_DB_EN) window.XSY_DB = window.XSY_DB_EN;
+      dbLoaded = true;
+      return window.XSY_DB;
+    }).catch((err) => {
+      console.error("Failed loading archive DB:", err);
+      return window.XSY_DB;
+    });
+    return dbPromise;
+  }
+
+  const needsDb = document.body?.dataset?.needsDb === "true";
   const ready = (async () => {
-    if (isEn) {
+    if (isEn && !window.XSY_STATIC_EN) {
       try {
-        await Promise.all([loadScript("data-en.js"), loadScript("site-db-en.js")]);
+        const jobs = [loadScript(`${ROOT}data-en.js`)];
+        if (needsDb) jobs.push(loadScript(`${ROOT}site-db-en.js`));
+        await Promise.all(jobs);
         if (window.XSY_DATA_EN) window.XSY_DATA = window.XSY_DATA_EN;
-        if (window.XSY_DB_EN) window.XSY_DB = window.XSY_DB_EN;
+        if (window.XSY_DB_EN) { window.XSY_DB = window.XSY_DB_EN; dbLoaded = true; }
       } catch (err) {
         console.error("Failed loading English data pack:", err);
       }
       applyDomTranslations();
+    } else if (window.XSY_STATIC_EN) {
+      try {
+        const jobs = [loadScript(`${ROOT}data-en.js`)];
+        if (needsDb) jobs.push(loadScript(`${ROOT}site-db-en.js`));
+        await Promise.all(jobs);
+        if (window.XSY_DATA_EN) window.XSY_DATA = window.XSY_DATA_EN;
+        if (window.XSY_DB_EN) { window.XSY_DB = window.XSY_DB_EN; dbLoaded = true; }
+      } catch (err) {
+        console.error("Failed loading static EN data pack:", err);
+      }
+    } else if (needsDb && !window.XSY_DB) {
+      await ensureDb();
     }
     wireLanguageToggle();
     document.documentElement.dataset.i18nReady = "true";
@@ -494,7 +557,9 @@
   window.XSY_I18N = {
     lang: DETECTED,
     isEn,
+    root: ROOT,
     ready,
+    ensureDb,
     t: (zh, en) => (isEn ? en : zh),
     applyDom: applyDomTranslations
   };

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工程工具箱（气体单位换算 · 工艺图 · 配置器） | 厦门市芯世源科技有限公司</title>
+  <meta name="description" content="免费在线工程工具：ppm ↔ mg/m³ 与 %LEL 气体浓度换算器、四大典型工厂/站点交互式工艺监测图，以及基于公开参数的配置清单生成器（支持导出 RFQ CSV 与 PDF）。">
+  <meta name="theme-color" content="#050c17">
+  <link rel="canonical" href="https://ceyoualigator-debug.github.io/gasdetector/tools.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ceyoualigator-debug.github.io/gasdetector/tools.html">
+  <link rel="alternate" hreflang="en" href="https://ceyoualigator-debug.github.io/gasdetector/en/tools.html">
+  <link rel="alternate" hreflang="x-default" href="https://ceyoualigator-debug.github.io/gasdetector/tools.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="厦门市芯世源科技有限公司 · Xinshiyuan Tech">
+  <meta property="og:title" content="工程工具箱（气体单位换算 · 工艺图 · 配置器） | 厦门市芯世源科技有限公司">
+  <meta property="og:description" content="ppm ↔ mg/m³ 与 %LEL 气体换算器、交互式工厂工艺监测图与仪表配置器。">
+  <meta property="og:url" content="https://ceyoualigator-debug.github.io/gasdetector/tools.html">
+  <meta property="og:image" content="https://ceyoualigator-debug.github.io/gasdetector/assets/img/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="工程工具箱 | 厦门市芯世源科技有限公司">
+  <meta name="twitter:description" content="ppm ↔ mg/m³ 与 %LEL 气体换算器、交互式工艺监测图与仪表配置器。">
+  <meta name="twitter:image" content="https://ceyoualigator-debug.github.io/gasdetector/assets/img/og-cover.jpg">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <script>(function(){var m=location.search.match(/[?&]lang=(en|zh)\b/i),l=m?m[1].toLowerCase():(function(){try{return localStorage.getItem("xsy_lang")||"zh"}catch(e){return "zh"}})();if(m){try{localStorage.setItem("xsy_lang",l)}catch(e){}}window.XSY_LANG=l;var d=document.documentElement;d.lang=l==="en"?"en":"zh-CN";d.dataset.lang=l;try{var th=localStorage.getItem("xsy_theme");if(th==="dark"||(!th&&matchMedia("(prefers-color-scheme: dark)").matches))d.dataset.theme="dark";else d.dataset.theme="light"}catch(e){}if(l==="en"){setTimeout(function(){d.dataset.i18nReady="true"},1800)}})();</script>
+  <link rel="stylesheet" href="styles.css?v=20261221e">
+</head>
+<body data-page="tools" data-needs-db="true">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link visually-hidden">跳转至主要内容</a>
+  <noscript><div class="noscript-banner">请启用 JavaScript 以使用交互式换算器、选型向导、RFQ 清单与检索功能。您仍可致电 <strong>4000-777189</strong> 或发邮件至 <strong>208014933@qq.com</strong>。</div></noscript>
+
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-meta">
+        <span><span class="utility-dot" aria-hidden="true"></span> 欢迎光临厦门市芯世源科技有限公司官网</span>
+        <span>服务时间：周一到周五</span>
+      </div>
+      <div class="utility-links">
+        <a href="tel:4000777189" class="tabular" style="font-weight:700;">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          全国咨询热线：4000-777189
+        </a>
+        <a href="tools.html">工程工具</a>
+        <a href="sitemap.html">网站地图</a>
+        <button type="button" class="theme-toggle" id="theme-toggle-btn" data-theme-toggle aria-label="切换深色/浅色主题" title="切换深色/浅色主题">☾</button>
+        <div class="lang-switch" role="group" aria-label="Language" translate="no"><button type="button" data-lang-switch="zh" aria-pressed="true">中文</button><button type="button" data-lang-switch="en" aria-pressed="false">EN</button></div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="厦门市芯世源科技有限公司 首页">
+        <img class="brand-logo" src="assets/img/logo.png" alt="芯世源科技 XINSHIYUAN TECHNOLOGY" width="166" height="60">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-name">厦门市芯世源科技有限公司</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <button class="menu-button" id="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>菜单</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="products.html">产品中心</a></li>
+          <li><a href="solutions.html">解决方案</a></li>
+          <li><a href="cases.html">行业案例</a></li>
+          <li><a href="news.html">新闻中心</a></li>
+          <li><a href="about.html">关于我们</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="打开全站快速检索（快捷键 Ctrl+K 或 Cmd+K）">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>检索</span>
+          <span class="kbd" aria-hidden="true">⌘K</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm rfq-header-btn" id="rfq-open-header" data-open-rfq aria-label="打开询价清单">RFQ <span class="rfq-badge" data-rfq-count>0</span></button>
+        <a class="btn btn-primary btn-sm header-cta" href="contact.html#inquiry">选型报价</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">工程工具箱</span></nav>
+        <h1>工程工具箱</h1>
+        <p class="page-hero-desc">离线可用的气体浓度单位换算器、交互式典型工艺监测站点图，以及基于公开参数的主机配置生成器（支持加入 RFQ 清单并导出 CSV / 打印 PDF）。</p>
+        <div class="page-hero-stats">
+          <a href="#converter" style="color:inherit;text-decoration:none;">ppm ↔ mg/m³ 换算器</a>
+          <a href="#process-map" style="color:inherit;text-decoration:none;">4 大工艺交互图</a>
+          <a href="#configurator" style="color:inherit;text-decoration:none;">主机配置生成器</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 1: Gas Unit Converter -->
+    <section class="section" id="converter" aria-labelledby="conv-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Reference Calculator · Offline Ready</span>
+            <h2 class="section-title" id="conv-heading">ppm ↔ mg/m³ 与 %LEL 气体浓度换算器</h2>
+            <p class="section-subtitle">基于理想气体状态方程（摩尔体积 Vm = 22.414 × (T+273.15)/273.15 × 101.325/P）；物性常数仅供参考，报警阈值请以现场安全规范为准。</p>
+          </div>
+        </div>
+        <div class="tool-panel" id="gas-converter-root"></div>
+      </div>
+    </section>
+
+    <!-- Tool 2: Interactive Process Map -->
+    <section class="section section-obsidian" id="process-map" aria-labelledby="pmap-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Interactive Facility Process Map</span>
+            <h2 class="section-title" id="pmap-heading">典型场景交互式工艺监测点图</h2>
+            <p class="section-subtitle">点击任意监测点位，即时查看目标气体/水质因子、对应实测在展仪表与关联行业案例。</p>
+          </div>
+        </div>
+        <div class="filter-chips" id="pmap-tabs" role="tablist" aria-label="工艺场景切换" style="margin-block-end:1.25rem;"></div>
+        <div class="pmap-grid">
+          <div class="pmap-canvas" id="pmap-svg-wrap"></div>
+          <aside class="pmap-inspector" id="pmap-inspector" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 3: Guided Instrument Configurator -->
+    <section class="section section-white" id="configurator" aria-labelledby="cfg-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Verified Spec Configurator</span>
+            <h2 class="section-title" id="cfg-heading">仪表配置清单生成器</h2>
+            <p class="section-subtitle">所有选项均严格源自公开技术参数表，不生成虚构料号或价格；配置完成后可直接加入 RFQ 报价清单或打印为 PDF。</p>
+          </div>
+        </div>
+        <div class="tool-panel" id="configurator-root"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-badge">
+            <img src="assets/img/logo.png" alt="芯世源科技 XINSHIYUAN TECHNOLOGY" width="144" height="52" loading="lazy">
+          </div>
+          <p class="footer-desc">厦门市芯世源科技有限公司，扎根于“安全 + 环保”，提供气体检测、粉尘检测、水质分析仪表与系统集成服务。</p>
+        </div>
+        <div class="footer-col">
+          <h4>站点栏目</h4>
+          <ul>
+            <li><a href="index.html">网站首页</a></li>
+            <li><a href="products.html">产品中心（10 主机 + 97 单气）</a></li>
+            <li><a href="solutions.html">行业解决方案（20 篇全文）</a></li>
+            <li><a href="cases.html">行业客户案例（9 大行业）</a></li>
+            <li><a href="news.html">新闻中心与选型知识</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>企业与索引</h4>
+          <ul>
+            <li><a href="tools.html">工程工具箱</a></li>
+            <li><a href="about.html">关于我们与资质认证</a></li>
+            <li><a href="contact.html">联系我们与在线留言</a></li>
+            <li><a href="sitemap.html">完整网站地图</a></li>
+            <li><a href="sitemap.xml">XML 地图</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>联系方式</h4>
+          <ul>
+            <li class="tabular">电话：<a href="tel:4000777189">4000-777189</a></li>
+            <li class="tabular">手机：<a href="tel:18144145161">18144145161</a>（紫桐）</li>
+            <li>邮箱：<a href="mailto:208014933@qq.com">208014933@qq.com</a></li>
+            <li>地址：厦门市集美区火炬高新区软件园三期C02栋1109-1110单元</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>原官网版权声明：Copyright © 2012-2018 厦门风寰网络科技 版权所有</span>
+        <div class="footer-legal-links">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="tabular">备案号：闽ICP备2022010290号-1</a>
+          <a href="sitemap.html">网站地图</a>
+          <div class="lang-switch lang-switch-footer" role="group" aria-label="Language" translate="no"><button type="button" data-lang-switch="zh" aria-pressed="true">中文</button><button type="button" data-lang-switch="en" aria-pressed="false">EN</button></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="compare-dock" id="compare-dock" hidden role="region" aria-label="型号对比栏">
+    <div class="compare-dock-pills" id="compare-dock-pills"></div>
+    <button type="button" class="btn btn-glow btn-xs" id="open-compare-btn">并排对比</button>
+    <button type="button" class="btn btn-glass btn-xs" id="clear-compare-btn">清空</button>
+  </div>
+
+  <div class="fab-group">
+    <button type="button" class="fab-btn fab-top" id="back-to-top" aria-label="返回顶部" hidden>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+    <button type="button" class="fab-btn" popovertarget="support-popover" popovertargetaction="toggle" aria-controls="support-popover">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="fab-label">在线咨询</span>
+    </button>
+  </div>
+
+  <div id="support-popover" class="support-popover" popover="auto" role="region" aria-label="快速联系与在线客服">
+    <div class="support-popover-head">
+      <h2>联系客服与技术支持</h2>
+      <button type="button" class="dialog-close" data-close-support aria-label="关闭客服面板">×</button>
+    </div>
+    <p style="font-size:0.84rem;color:var(--ink-muted);">获取产品选型支持、现场方案沟通与售后对接。</p>
+    <div style="display:grid;gap:0.5rem;">
+      <a class="btn btn-primary btn-sm" href="https://p.qiao.baidu.com/cps/chat?siteId=18584503&userId=43441213&siteToken=5bd0e645aff4b88fc0aaa57b948a345a" target="_blank" rel="noopener noreferrer">打开百度商桥在线客服</a>
+      <a class="btn btn-secondary btn-sm tabular" href="tel:4000777189">致电 4000-777189</a>
+      <a class="btn btn-ghost btn-sm" href="contact.html#inquiry" data-close-support>填写在线询价留言</a>
+    </div>
+    <div class="support-qr">
+      <img src="assets/img/qr-wechat.png" alt="微信二维码" width="64" height="64" loading="lazy">
+      <div><strong>微信扫一扫加关注</strong><br>上班时间：周一到周五 · 联系人：紫桐</div>
+    </div>
+  </div>
+
+  <dialog id="cmd-dialog" class="dialog-cmd" closedby="any" aria-label="全站快速检索">
+    <div class="cmd-input-bar">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--cobalt);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="cmd-input" class="cmd-input" placeholder="搜索 107 款产品、44 气体、20 方案、9 案例、57 资讯…" autocomplete="off" aria-label="输入关键词快速跳转">
+      <button type="button" class="dialog-close" onclick="this.closest('dialog').close()" aria-label="关闭命令面板">×</button>
+    </div>
+    <div class="cmd-results" id="cmd-results" role="listbox" aria-label="快速跳转结果"></div>
+    <div class="cmd-foot">
+      <span>↑↓ 选择</span>
+      <span>↵ 打开</span>
+      <span>Esc 关闭</span>
+      <span>⌘K / Ctrl+K 随时唤起</span>
+    </div>
+  </dialog>
+
+  <dialog id="rfq-dialog" class="dialog-wide" closedby="any" aria-labelledby="rfq-dialog-title">
+    <div class="dialog-head">
+      <div><h1 id="rfq-dialog-title">RFQ 询价清单</h1><span class="field-hint">支持调整数量、导出 CSV 表格或带入联系表单</span></div>
+      <form method="dialog"><button class="dialog-close" aria-label="关闭询价清单弹窗">×</button></form>
+    </div>
+    <div class="dialog-body" id="rfq-dialog-body"></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-ghost btn-sm" id="rfq-clear-btn">清空清单</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="rfq-csv-btn">导出 CSV</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="rfq-copy-btn">复制清单</button>
+      <button type="button" class="btn btn-primary btn-sm" id="rfq-send-btn">带入询价表单</button>
+    </div>
+  </dialog>
+
+  <dialog id="compare-dialog" class="dialog-wide" closedby="any" aria-labelledby="compare-dialog-title">
+    <div class="dialog-head">
+      <div><h1 id="compare-dialog-title">产品参数并排对比</h1><span class="field-hint">所有数据均摘录自原官网公开参数及证书票面</span></div>
+      <form method="dialog"><button class="dialog-close" aria-label="关闭对比弹窗">×</button></form>
+    </div>
+    <div class="dialog-body" id="compare-dialog-body"></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-primary btn-sm" id="compare-inquire-btn">打包询价所选型号</button>
+      <form method="dialog"><button class="btn btn-secondary btn-sm">关闭</button></form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="data.js"></script>
+  <script defer src="site-db.js"></script>
+  <script defer src="i18n.js?v=20261221e"></script>
+  <script defer src="app.js?v=20261221e"></script>
+  <script defer src="tools.js?v=20261221e"></script>
+</body>
+</html>

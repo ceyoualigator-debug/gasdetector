@@ -12,10 +12,16 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8765/`.
 
-## Site Architecture (13 HTML Pages)
+## Site Architecture (14 Chinese Pages + 14 Static `/en/` Mirrors)
 
-- `index.html` — Flagship landing page with Obsidian Metrology hero carousel, Bento portfolio atlas, 3-step selector wizard, master specs matrix, interactive SVG signal topology, `⌘K` command palette, certificates, and featured cases/solutions/news.
-- `products.html` — Full product directory covering the **10** flagship instruments, master comparison matrix, **44** detectable gases live index, **16** water-quality subcategories, and **97** single-gas/auxiliary listings grouped into `在线式单气系列`, `便携式单气系列`, and `专项监测与分析仪`.
+- `index.html` & `en/index.html` — Flagship landing page with Obsidian Metrology hero carousel, Bento portfolio atlas, 3-step selector wizard, master specs matrix, interactive SVG signal topology, `⌘K` command palette, certificates, and featured cases/solutions/news.
+- `tools.html` & `en/tools.html` — Offline-ready **Engineering Workbench**: bidirectional `ppm ↔ mg/m³` & `%LEL ↔ %Vol` gas unit converter (26 IUPAC gases, adjustable `T`/`P`), 4 interactive facility process maps (Wastewater, Petrochemical, Cold Chain/Silos, Marine/River Buoy), and verified instrument configurator feeding the RFQ basket.
+- `products.html` & `en/products.html` — Full product directory (**10** flagship models, master matrix, **44** gases with interactive Gas-to-Model Finder, **16** water subcategories, **97** single-gas variants).
+- **Persistent RFQ Quote Basket (`xsy_rfq_items`)** — Add hosts, single-gas variants, or configured builds with quantities; export UTF-8 BOM CSV, copy summary, or pre-fill `contact.html`.
+- **Control-Room Dark Mode** — Persistent `☀ / ☾` theme toggle honoring `prefers-color-scheme`.
+- **Offline-First Field PWA** — `site.webmanifest`, `sw.js` (caches core shell & images for zero-signal field use), `apple-touch-icon.png`, `192`/`512` icons, and `<noscript>` fallback.
+- **Lazy Archive Loading** — `product.html`, `about.html`, `contact.html`, and `404.html` defer loading `site-db.js` (`165 KB` ZH / `193 KB` EN) until `⌘K` search is opened.
+- **Pre-Rendered Static `/en/` Pages** — All 14 pages exist as static English HTML under `/en/` with true English `<title>`, `<meta description>`, `og:title`, `canonical`, `og-cover.jpg` (`1200×630`), and 56-entry bilingual `sitemap.xml`.
 - `product.html?id=...` — Dynamic product detail page (specs table, features, `MN19-MT` 9-row water-quality table extracted from the original spec PNG, internal diagrams, compare toggle, and inquiry pre-fill).
 - `solutions.html` & `solution.html?id=...` — Filterable directory and full-text reader for all **20** industry solutions with sidebars and prev/next navigation.
 - `cases.html` & `case.html?id=...` — Filterable showcase and full-text reader for all **9** industry cases (4 authentic site photos + 5 replacement documentary scene images marked `场景示意图`).
