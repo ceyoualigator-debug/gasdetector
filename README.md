@@ -22,7 +22,9 @@ Open `http://127.0.0.1:8765/`.
 - `news.html` & `article.html?id=...` — Complete **57**-article archive: **17** articles include full local text (`站内全文`) in `article.html`; **40** indexed entries (`目录索引`) stay inside `article.html` with verified title/category metadata and a direct inquiry option for requesting technical documentation (zero external redirects to the old website).
 - `about.html` — Verified company profile, scope, qualifications, and scanned certificates.
 - `contact.html` — Contact info, hotline (`4000-777189`), WeChat QR, and static inquiry form supporting `?subject=...&content=...` pre-fill from any product, solution, case, or article page.
-- `sitemap.html`, `sitemap.xml`, `robots.txt`, `404.html` — Human-readable HTML sitemap, XML sitemap, crawler policy, and fallback error page.
+- `sitemap.html`, `sitemap.xml`, `robots.txt`, `404.html` — Human-readable HTML sitemap, bilingual `hreflang` XML sitemap (27 URLs), crawler policy, and fallback error page. All 13 HTML pages also include Open Graph/Twitter share tags, canonical/`hreflang` links, and factual JSON-LD (`Organization`/`WebSite`/`BreadcrumbList`/`Product`).
+- Print-to-PDF datasheets — `product.html` includes a **Print / PDF Datasheet** button (`@media print` letterhead, specs, features, `MN19-MT` table, and diagrams).
+- Interactive Gas-to-Model Finder — Clicking any of the 44 detectable gases opens an inline panel matching exact single-gas variants, related industry cases, or customizable host platforms before quoting.
 
 ## Shared Assets & Scripts
 

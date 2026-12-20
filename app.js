@@ -522,21 +522,96 @@
     });
     renderWizard();
 
-    // Gas Atlas
+    // Gas Atlas + Interactive Gas-to-Model Finder
     const gasGroupsEl = document.getElementById("gas-groups");
     const gasFilterInput = document.getElementById("gas-filter-input");
     const gasAtlasHeading = document.getElementById("gas-atlas-heading");
     const totalGasCount = Object.values(DATA.detectableGases).reduce((s, a) => s + a.length, 0);
     if (gasAtlasHeading) gasAtlasHeading.textContent = IS_EN ? `Detectable Gas Quick Index (${totalGasCount} Gases)` : `可检测气体速查索引（原官网收录 ${totalGasCount} 项）`;
+    const normGas = (v) => String(v || "").toLowerCase().replace(/₀/g,"0").replace(/₁/g,"1").replace(/₂/g,"2").replace(/₃/g,"3").replace(/₄/g,"4").replace(/₅/g,"5").replace(/₆/g,"6").replace(/₇/g,"7").replace(/₈/g,"8").replace(/₉/g,"9");
+    let gasMatchTray = document.getElementById("gas-match-tray");
+    if (!gasMatchTray && gasGroupsEl) {
+      gasMatchTray = document.createElement("div");
+      gasMatchTray.id = "gas-match-tray";
+      gasMatchTray.className = "gas-match-tray";
+      gasMatchTray.hidden = true;
+      gasMatchTray.setAttribute("role", "region");
+      gasMatchTray.setAttribute("aria-live", "polite");
+      gasGroupsEl.after(gasMatchTray);
+    }
+    let selectedGas = "";
+    function showGasMatches(gasLabel) {
+      if (!gasMatchTray) return;
+      selectedGas = gasLabel;
+      gasGroupsEl?.querySelectorAll("[data-pick-gas]").forEach((b) => {
+        const active = b.dataset.pickGas === gasLabel;
+        b.classList.toggle("is-gas-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const baseName = gasLabel.replace(/\s*[（(][^）)]*[）)]\s*/g, "").trim();
+      const parenMatch = gasLabel.match(/[（(]([^）)]+)[）)]/);
+      const formula = parenMatch ? parenMatch[1].trim() : "";
+      const keys = [baseName, formula].filter((k) => k && k.length >= 2).map(normGas);
+      const exactVariants = DB.productVariants.filter((v) => {
+        const vn = normGas(v.name);
+        return keys.some((k) => vn.includes(k));
+      });
+      const exactCases = DATA.cases.filter((c) => {
+        const cn = normGas(`${c.gases} ${c.summary}`);
+        return keys.some((k) => cn.includes(k));
+      });
+      const cards = [];
+      exactVariants.slice(0, 6).forEach((v) => {
+        cards.push(`<a class="gas-match-card" href="product.html?id=${esc(v.refProduct)}"><span class="gas-match-kind">${T("单气目录匹配", "Single-Gas Variant")}</span><span class="gas-match-name">${esc(v.name)}</span><span class="gas-match-meta">${esc(v.group)} →</span></a>`);
+      });
+      exactCases.slice(0, 3).forEach((c) => {
+        cards.push(`<a class="gas-match-card" href="case.html?id=${esc(c.id)}"><span class="gas-match-kind">${T("相关行业案例", "Industry Case")}</span><span class="gas-match-name">${esc(c.title)}</span><span class="gas-match-meta">${esc(c.groupLabel)} →</span></a>`);
+      });
+      const customHosts = [
+        { id: "pro-56", label: T("固定式多合一主机 N619-401", "Fixed Multi-Gas Host N619-401"), note: T("可定制 ≤6 种气体 · Ex db IIC T6 Gb", "Up to 6 gases · Ex db IIC T6 Gb") },
+        { id: "pro-54", label: T("泵吸式便携检测仪 MA19", "Pump-Suction Portable MA19"), note: T("支持定制气体传感器与量程", "Custom sensor & range available") }
+      ];
+      if (!exactVariants.length) {
+        customHosts.forEach((h) => {
+          cards.push(`<a class="gas-match-card" href="product.html?id=${esc(h.id)}"><span class="gas-match-kind">${T("可定制平台", "Customizable Host")}</span><span class="gas-match-name">${esc(h.label)}</span><span class="gas-match-meta">${esc(h.note)} →</span></a>`);
+        });
+      }
+      const matchSummary = exactVariants.length
+        ? (IS_EN ? `${exactVariants.length} matching variant(s)` : `匹配到 ${exactVariants.length} 款单气目录`) + (exactCases.length ? (IS_EN ? ` · ${exactCases.length} case(s)` : ` · ${exactCases.length} 个案例`) : "")
+        : T("未见同名独立单气页，支持基于主力主机定制标定", "No standalone variant page — customizable on flagship hosts");
+      gasMatchTray.hidden = false;
+      gasMatchTray.innerHTML = `
+        <div class="gas-match-head">
+          <div>
+            <div class="gas-match-title">${esc(gasLabel)}</div>
+            <div class="field-hint">${esc(matchSummary)}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+            <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="${IS_EN ? `Gas Inquiry: ${esc(gasLabel)}` : `咨询检测气体：${esc(gasLabel)}`}">${T("询价此气体", "Request Quote")}</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="gas-match-close">${T("收起", "Close")}</button>
+          </div>
+        </div>
+        <div class="gas-match-grid">${cards.join("")}</div>
+      `;
+      document.getElementById("gas-match-close")?.addEventListener("click", () => {
+        selectedGas = "";
+        gasMatchTray.hidden = true;
+        gasGroupsEl?.querySelectorAll("[data-pick-gas]").forEach((b) => { b.classList.remove("is-gas-active"); b.setAttribute("aria-pressed", "false"); });
+      });
+    }
     function renderGases(f = "") {
       if (!gasGroupsEl) return;
-      const q = f.trim().toLowerCase();
+      const q = normGas(f).trim();
       gasGroupsEl.innerHTML = Object.entries(DATA.detectableGases).map(([group, gases]) => {
-        const shown = q ? gases.filter((g) => g.toLowerCase().includes(q)) : gases;
+        const shown = q ? gases.filter((g) => normGas(g).includes(q)) : gases;
         if (!shown.length) return "";
-        return `<div class="gas-group-card"><div class="gas-group-title"><span>${esc(group)}</span><span class="tab-count">${shown.length}</span></div><div class="tag-cloud">${shown.map((g) => `<button type="button" class="chip-btn" data-inquire-subject="${IS_EN ? `Gas Inquiry: ${esc(g)}` : `咨询检测气体：${esc(g)}`}">${esc(g)}</button>`).join("")}</div></div>`;
+        return `<div class="gas-group-card"><div class="gas-group-title"><span>${esc(group)}</span><span class="tab-count">${shown.length}</span></div><div class="tag-cloud">${shown.map((g) => `<button type="button" class="chip-btn${g === selectedGas ? " is-gas-active" : ""}" data-pick-gas="${esc(g)}" aria-pressed="${g === selectedGas ? "true" : "false"}">${esc(g)}</button>`).join("")}</div></div>`;
       }).join("") || `<p class="field-hint">${IS_EN ? `No gas matched "${esc(f)}" — submit an inquiry for custom gas calibration.` : `未找到“${esc(f)}”，可直接点击询价说明定制气体需求。`}</p>`;
     }
+    gasGroupsEl?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-gas]");
+      if (btn) showGasMatches(btn.dataset.pickGas);
+    });
     renderGases();
     gasFilterInput?.addEventListener("input", () => renderGases(gasFilterInput.value));
 
@@ -946,6 +1021,22 @@
     renderVariants();
   }
 
+  // Print letterhead (hidden on screen, visible only in @media print PDF export)
+  const printLetterheadHTML = () => `
+    <div class="print-letterhead" aria-hidden="true">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <img src="assets/img/logo.png" alt="">
+        <div>
+          <strong style="font-size:11pt;color:#0b1b33;">${esc(DATA.company.name)}</strong><br>
+          <span>${esc(DATA.company.address)}</span>
+        </div>
+      </div>
+      <div style="text-align:end;">
+        <div>${T("全国热线", "Hotline")}: <strong>${esc(DATA.company.hotline)}</strong></div>
+        <div>${T("邮箱", "Email")}: ${esc(DATA.company.email)}</div>
+      </div>
+    </div>`;
+
   if (PAGE === "product") {
     const pid = qs("id") || "pro-56";
     const p = DATA.products.find((x) => x.id === pid) || DATA.products[0];
@@ -957,6 +1048,26 @@
     if (heroSub) heroSub.textContent = `${p.subcategory || p.categoryLabel} · ${T("型号", "Model")} ${p.model} · ${p.deploymentLabel}`;
     if (bcName) bcName.textContent = p.name;
 
+    // Inject dynamic factual Product JSON-LD
+    try {
+      const ld = document.createElement("script");
+      ld.type = "application/ld+json";
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: p.name,
+        model: p.model,
+        sku: p.model,
+        category: p.categoryLabel,
+        description: p.description,
+        image: `https://ceyoualigator-debug.github.io/gasdetector/${p.imgBase}.${p.imgExt}`,
+        brand: { "@type": "Brand", name: DATA.company.name },
+        manufacturer: { "@type": "Organization", name: DATA.company.name, telephone: DATA.company.hotline, email: DATA.company.email },
+        url: `https://ceyoualigator-debug.github.io/gasdetector/product.html?id=${p.id}`
+      });
+      document.head.appendChild(ld);
+    } catch {}
+
     const root = document.getElementById("pdp-root");
     if (root) {
       const featuresHTML = p.features.length ? `<section class="side-card" style="padding:1.5rem;"><h2 style="font-size:1.15rem;color:var(--navy);font-weight:800;">${T("主要特点", "Key Features")}</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>` : "";
@@ -966,6 +1077,7 @@
       const relatedAll = related.length ? related : DATA.products.filter((x) => x.id !== p.id).slice(0, 3);
 
       root.innerHTML = `
+        ${printLetterheadHTML()}
         <div class="pdp-layout">
           <div class="pdp-stage">${pictureHTML(p, { lazy: false })}</div>
           <div class="pdp-summary">
@@ -980,6 +1092,7 @@
             <div class="pdp-actions">
               <button type="button" class="btn btn-primary" data-inquire-subject="${IS_EN ? `Inquiry: ${esc(p.name)} (${esc(p.model)})` : `咨询 ${esc(p.name)}（${esc(p.model)}）`}">${T("询价此型号", "Request Quote")}</button>
               <button type="button" class="btn btn-secondary" data-toggle-compare="${esc(p.id)}" data-cmp-label="${T("+ 加入对比", "+ Compare")}" aria-pressed="false">${T("+ 加入对比", "+ Compare")}</button>
+              <button type="button" class="btn btn-secondary" id="pdp-print-btn">${T("打印 / 导出 PDF", "Print / PDF Datasheet")}</button>
               <a class="btn btn-ghost" href="products.html">${T("返回产品中心", "Back to Products")}</a>
             </div>
           </div>
@@ -995,6 +1108,7 @@
           <div class="product-grid">${relatedAll.map(renderProductCard).join("")}</div>
         </section>
       `;
+      document.getElementById("pdp-print-btn")?.addEventListener("click", () => window.print());
     }
   }
 
