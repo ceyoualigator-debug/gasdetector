@@ -393,7 +393,9 @@
     "典型场景交互式工艺监测点图": "Interactive Facility Monitoring Process Maps",
     "点击任意监测点位，即时查看目标气体/水质因子、对应实测在展仪表与关联行业案例。": "Click any monitoring node to inspect target gases/water parameters, matching verified instruments, and related industry cases.",
     "仪表配置清单生成器": "Instrument Configuration Builder",
-    "所有选项均严格源自公开技术参数表，不生成虚构料号或价格；配置完成后可直接加入 RFQ 报价清单或打印为 PDF。": "All options come strictly from published specifications without invented SKUs or pricing. Add completed builds directly to the RFQ basket or print to PDF."
+    "所有选项均严格源自公开技术参数表，不生成虚构料号或价格；配置完成后可直接加入 RFQ 报价清单或打印为 PDF。": "All options come strictly from published specifications without invented SKUs or pricing. Add completed builds directly to the RFQ basket or print to PDF.",
+    "下载 PDF 手册（23 页 A4）": "Download PDF (23-Page A4)",
+    "打印 / 另存 PDF": "Print / Save PDF"
   };
 
   /* Exact static attribute map */

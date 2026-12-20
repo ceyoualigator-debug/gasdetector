@@ -25,6 +25,7 @@
   <link rel="icon" type="image/png" href="../assets/img/logo.png">
   <script>window.XSY_ROOT="../";window.XSY_STATIC_EN=true;window.XSY_LANG="en";(function(){var d=document.documentElement;d.lang="en";d.dataset.lang="en";try{var th=localStorage.getItem("xsy_theme");if(th==="dark"||(!th&&matchMedia("(prefers-color-scheme: dark)").matches))d.dataset.theme="dark";else d.dataset.theme="light"}catch(e){}d.dataset.i18nReady="true"})();</script>
   <link rel="stylesheet" href="../styles.css?v=20261221f">
+  <link rel="stylesheet" href="../catalog.css?v=20261221g">
 </head>
 <body data-page="catalog">
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -86,12 +87,15 @@
 
   <main id="main-content">
     <section class="section">
-      <div class="container" style="display:grid;gap:2rem;">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;" class="pdp-actions">
+      <div class="container" style="display:grid;gap:1.5rem;">
+        <div class="catalog-toolbar pdp-actions">
           <nav class="breadcrumb" style="margin:0;color:var(--ink-muted);" aria-label="Breadcrumb"><a href="index.html" style="color:var(--cobalt);">Home</a><span aria-hidden="true">/</span><span aria-current="page" style="color:var(--navy);">Selection Manual</span></nav>
-          <button type="button" class="btn btn-primary" id="catalog-print-btn">Print / Save PDF Manual</button>
+          <div class="catalog-toolbar-actions">
+            <a class="btn btn-primary" id="catalog-download-btn" href="../assets/pdf/xinshiyuan-catalog-en-2027.pdf" download="Xiamen-Xinshiyuan-Product-Selection-Manual-2027.pdf">Download PDF (23-Page A4)</a>
+            <button type="button" class="btn btn-secondary" id="catalog-print-btn">Print / Save PDF</button>
+          </div>
         </div>
-        <div id="catalog-root" style="display:grid;gap:2rem;"></div>
+        <div id="catalog-root" class="catalog-deck"></div>
       </div>
     </section>
   </main>
@@ -175,6 +179,6 @@
   <script defer src="../data.js"></script>
   <script defer src="../i18n.js?v=20261221f"></script>
   <script defer src="../app.js?v=20261221f"></script>
-  <script defer src="../catalog.js?v=20261221f"></script>
+  <script defer src="../catalog.js?v=20261221g"></script>
 </body>
 </html>

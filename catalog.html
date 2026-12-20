@@ -25,6 +25,7 @@
   <link rel="icon" type="image/png" href="assets/img/logo.png">
   <script>(function(){var m=location.search.match(/[?&]lang=(en|zh)\b/i),l=m?m[1].toLowerCase():(function(){try{return localStorage.getItem("xsy_lang")||"zh"}catch(e){return "zh"}})();if(m){try{localStorage.setItem("xsy_lang",l)}catch(e){}}window.XSY_LANG=l;var d=document.documentElement;d.lang=l==="en"?"en":"zh-CN";d.dataset.lang=l;try{var th=localStorage.getItem("xsy_theme");if(th==="dark"||(!th&&matchMedia("(prefers-color-scheme: dark)").matches))d.dataset.theme="dark";else d.dataset.theme="light"}catch(e){}if(l==="en"){setTimeout(function(){d.dataset.i18nReady="true"},1800)}})();</script>
   <link rel="stylesheet" href="styles.css?v=20261221f">
+  <link rel="stylesheet" href="catalog.css?v=20261221g">
 </head>
 <body data-page="catalog">
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -86,12 +87,15 @@
 
   <main id="main-content">
     <section class="section">
-      <div class="container" style="display:grid;gap:2rem;">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;" class="pdp-actions">
+      <div class="container" style="display:grid;gap:1.5rem;">
+        <div class="catalog-toolbar pdp-actions">
           <nav class="breadcrumb" style="margin:0;color:var(--ink-muted);" aria-label="面包屑导航"><a href="index.html" style="color:var(--cobalt);">首页</a><span aria-hidden="true">/</span><span aria-current="page" style="color:var(--navy);">产品选型手册</span></nav>
-          <button type="button" class="btn btn-primary" id="catalog-print-btn">导出 / 打印 PDF 手册</button>
+          <div class="catalog-toolbar-actions">
+            <a class="btn btn-primary" id="catalog-download-btn" href="assets/pdf/xinshiyuan-catalog-zh-2027.pdf" download="厦门芯世源科技有限公司-产品选型手册-2027.pdf">下载 PDF 手册（23 页 A4）</a>
+            <button type="button" class="btn btn-secondary" id="catalog-print-btn">打印 / 另存 PDF</button>
+          </div>
         </div>
-        <div id="catalog-root" style="display:grid;gap:2rem;"></div>
+        <div id="catalog-root" class="catalog-deck"></div>
       </div>
     </section>
   </main>
@@ -175,6 +179,6 @@
   <script defer src="data.js"></script>
   <script defer src="i18n.js?v=20261221f"></script>
   <script defer src="app.js?v=20261221f"></script>
-  <script defer src="catalog.js?v=20261221f"></script>
+  <script defer src="catalog.js?v=20261221g"></script>
 </body>
 </html>
