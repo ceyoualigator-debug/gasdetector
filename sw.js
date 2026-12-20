@@ -1,5 +1,5 @@
 /* Offline-first Field PWA Service Worker for Xiamen Xinshiyuan Technology Co., Ltd. */
-const CACHE_NAME = "xsy-field-v20261221e";
+const CACHE_NAME = "xsy-field-v20261221f";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -14,14 +14,16 @@ const CORE_SHELL = [
   "./about.html",
   "./contact.html",
   "./tools.html",
+  "./catalog.html",
   "./sitemap.html",
   "./404.html",
-  "./styles.css?v=20261221e",
+  "./styles.css?v=20261221f",
   "./data.js",
   "./site-db.js",
-  "./i18n.js?v=20261221e",
-  "./app.js?v=20261221e",
-  "./tools.js?v=20261221e",
+  "./i18n.js?v=20261221f",
+  "./app.js?v=20261221f",
+  "./tools.js?v=20261221f",
+  "./catalog.js?v=20261221f",
   "./site.webmanifest",
   "./assets/img/logo.png",
   "./assets/img/logo.webp",

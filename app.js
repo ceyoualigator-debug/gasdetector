@@ -356,9 +356,15 @@
     document.getElementById("cert-dialog-title").textContent = c.title;
     document.getElementById("cert-dialog-no").textContent = IS_EN ? `Certificate No.: ${c.certNo}` : `证书编号：${c.certNo}`;
     const certOrigLink = document.getElementById("cert-orig-link");
-    if (certOrigLink) certOrigLink.href = `${ASSET_ROOT}${c.imgBase}.${c.imgExt}`;
+    if (certOrigLink) {
+      certOrigLink.hidden = Boolean(c.noScanYet);
+      if (!c.noScanYet) certOrigLink.href = `${ASSET_ROOT}${c.imgBase}.${c.imgExt}`;
+    }
+    const certMedia = c.noScanYet
+      ? `<div class="cert-placeholder-card" style="min-block-size:180px;"><span class="mono" style="font-size:0.78rem;color:#7dd3fc;">ECM · IEC 61508:2010</span><strong style="font-size:1.8rem;color:#fff;">SIL 2</strong><span class="mono" style="font-size:0.84rem;color:#cbdcf2;">${esc(c.certNo)}</span><span style="font-size:0.78rem;color:#93accb;">${T("据选型手册载明，独立高清原件待补充", "From Product Manual · Standalone High-Res Scan Pending")}</span></div>`
+      : pictureHTML(c, { lazy: false, cls: "cert-full-img" });
     document.getElementById("cert-dialog-body").innerHTML = `
-      ${pictureHTML(c, { lazy: false, cls: "cert-full-img" })}
+      ${certMedia}
       <div class="table-scroll">
         <table class="spec-table"><caption>${T("票面核验信息摘要", "Printed Certificate Details")}</caption><tbody>
           <tr><th scope="row">${T("状态说明", "Status")}</th><td><span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span></td></tr>
@@ -628,9 +634,9 @@
     if (!el) return;
     el.innerHTML = DATA.certifications.map((c) => `
       <article class="cert-card">
-        <button type="button" class="cert-thumb-btn" data-open-cert="${esc(c.id)}" aria-label="${IS_EN ? `Zoom ${esc(c.title)} scan` : `放大查看 ${esc(c.title)} 扫描件`}">
-          ${pictureHTML(c, { lazy: true })}<span class="cert-zoom-hint">${T("放大查看", "Zoom")}</span>
-        </button>
+        ${c.noScanYet
+          ? `<button type="button" class="cert-thumb-btn cert-placeholder-card" data-open-cert="${esc(c.id)}" aria-label="${esc(c.title)}"><span class="mono" style="font-size:0.72rem;color:#7dd3fc;">ECM · IEC 61508</span><strong style="font-size:1.6rem;color:#fff;">SIL 2</strong><span class="mono" style="font-size:0.75rem;color:#cbdcf2;">${esc(c.certNo)}</span><span class="cert-zoom-hint">${T("查看记录", "View Details")}</span></button>`
+          : `<button type="button" class="cert-thumb-btn" data-open-cert="${esc(c.id)}" aria-label="${IS_EN ? `Zoom ${esc(c.title)} scan` : `放大查看 ${esc(c.title)} 扫描件`}">${pictureHTML(c, { lazy: true })}<span class="cert-zoom-hint">${T("放大查看", "Zoom")}</span></button>`}
         <div class="cert-info">
           <span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span>
           <h3 class="cert-title">${esc(c.title)}</h3>
@@ -642,8 +648,8 @@
             <div><dt>${T("票面日期", "Dates")}</dt><dd class="tabular">${esc(c.validity)}</dd></div>
           </dl>
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-block-start:0.2rem;">
-            <button type="button" class="btn btn-secondary btn-sm" data-open-cert="${esc(c.id)}">${T("查看高清原件", "View Scan")}</button>
-            <a class="btn btn-ghost btn-sm" href="${esc(c.imgBase)}.${esc(c.imgExt)}" target="_blank" rel="noopener noreferrer">${T("打开高清扫描件 →", "Open High-Res →")}</a>
+            <button type="button" class="btn btn-secondary btn-sm" data-open-cert="${esc(c.id)}">${c.noScanYet ? T("查看票面信息", "View Record") : T("查看高清原件", "View Scan")}</button>
+            ${c.noScanYet ? "" : `<a class="btn btn-ghost btn-sm" href="${ASSET_ROOT}${esc(c.imgBase)}.${esc(c.imgExt)}" target="_blank" rel="noopener noreferrer">${T("打开高清扫描件 →", "Open High-Res →")}</a>`}
           </div>
         </div>
       </article>
@@ -691,6 +697,15 @@
     if (aboutProse) aboutProse.innerHTML = DATA.company.introParagraphs.slice(0, 3).map((p) => `<p>${esc(p)}</p>`).join("");
     const aboutMission = document.getElementById("about-mission");
     if (aboutMission) aboutMission.textContent = DATA.company.introParagraphs[3];
+    const cultureGrid = document.getElementById("culture-grid");
+    if (cultureGrid && Array.isArray(DATA.company.culture)) {
+      cultureGrid.innerHTML = DATA.company.culture.map((item) => `
+        <article class="culture-card">
+          <span class="culture-label">${esc(item.label)}</span>
+          <strong>${esc(item.value)}</strong>
+        </article>
+      `).join("");
+    }
     const sectorList = document.getElementById("sector-list");
     if (sectorList) sectorList.innerHTML = DATA.company.sectors.map((s) => `<li class="sector-item">${esc(s)}</li>`).join("");
     const pledgeGrid = document.getElementById("pledge-grid");
@@ -1383,7 +1398,9 @@
           <h2>${T("核心栏目页面", "Core Pages")}</h2>
           <ul>
             <li><a href="index.html">${T("网站首页", "Home")}</a></li>
-            <li><a href="products.html">${T("产品中心（10 款主机 + 97 款单气定制目录）", "Products (10 Flagship + 97 Variants)")}</a></li>
+            <li><a href="products.html">${T("产品中心（15 款主机 + 97 款单气定制目录）", "Products (15 Flagship + 97 Variants)")}</a></li>
+            <li><a href="catalog.html">${T("产品选型手册（可导出 PDF）", "Product Selection Manual (PDF)")}</a></li>
+            <li><a href="tools.html">${T("工程工具箱（换算器 · 工艺图 · 配置器）", "Engineering Tools")}</a></li>
             <li><a href="solutions.html">${T("行业解决方案中心（20 篇站内全文）", "Industry Solutions (20 Full Texts)")}</a></li>
             <li><a href="cases.html">${T("行业客户案例（9 个完整案例）", "Case Studies (9 Industries)")}</a></li>
             <li><a href="news.html">${T("新闻中心与选型知识（57 篇索引 / 17 篇全文）", "News & Guides (57 Indexed / 17 Full Text)")}</a></li>
@@ -1393,7 +1410,7 @@
           </ul>
         </div>
         <div class="sitemap-card">
-          <h2>${T("10 款核心在展产品", "10 Flagship Instruments")}</h2>
+          <h2>${T("15 款核心在展产品", "15 Flagship Instruments")}</h2>
           <ul>${DATA.products.map((p) => `<li><a href="product.html?id=${esc(p.id)}">${esc(p.name)}（${esc(p.model)}）</a></li>`).join("")}</ul>
         </div>
         <div class="sitemap-card">
@@ -1449,8 +1466,9 @@
     const q = normSub(raw).trim();
     const hits = [];
     const navPages = [
+      { kind: T("页面", "Page"), title: T("产品选型手册（可导出 PDF）", "Product Selection Manual (PDF)"), meta: "catalog.html", href: "catalog.html" },
       { kind: T("页面", "Page"), title: T("工程工具箱（换算器 · 工艺图 · 配置器）", "Engineering Tools (Converter · Process Maps · Configurator)"), meta: "tools.html", href: "tools.html" },
-      { kind: T("页面", "Page"), title: T("产品中心（10 款主机 + 97 单气型号）", "Products (10 Flagship + 97 Variants)"), meta: "products.html", href: "products.html" },
+      { kind: T("页面", "Page"), title: T("产品中心（15 款主机 + 97 单气型号）", "Products (15 Flagship + 97 Variants)"), meta: "products.html", href: "products.html" },
       { kind: T("页面", "Page"), title: T("行业解决方案（20 篇站内全文）", "Solutions (20 Full Texts)"), meta: "solutions.html", href: "solutions.html" },
       { kind: T("页面", "Page"), title: T("行业客户案例（9 大行业）", "Case Studies (9 Industries)"), meta: "cases.html", href: "cases.html" },
       { kind: T("页面", "Page"), title: T("新闻中心与选型知识（57 篇）", "News & Guides (57 Indexed)"), meta: "news.html", href: "news.html" },
