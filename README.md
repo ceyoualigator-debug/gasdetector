@@ -1,27 +1,47 @@
-# 厦门市芯世源科技有限公司 — 官网重设计
+# 厦门市芯世源科技有限公司 — 完整多页面官网重设计
 
-Redesigned responsive static website for **厦门市芯世源科技有限公司** (`http://xmxsykj.com/`), preserving all verified company facts, product models, specifications, certificates, contact details, and ICP filing (`闽ICP备2022010290号-1`).
+Complete, responsive static multi-page redesign for **厦门市芯世源科技有限公司** (`http://xmxsykj.com/`), preserving all verified company facts, product models, specifications, certificates, contact details, original copyright attribution, and ICP filing (`闽ICP备2022010290号-1`).
 
 ## Preview Locally
 
-No build step or external dependencies are required.
+No build step or external dependencies are required. Scripts use classic `defer` loading (`window.XSY_DATA` / `window.XSY_DB`) so every page works via local HTTP, GitHub Pages, or `file://`.
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8765/` (or open `index.html` directly in a browser).
+Open `http://127.0.0.1:8765/`.
 
-## Structure
+## Site Architecture (13 HTML Pages)
 
-- `index.html` — Semantic HTML5 page featuring an Obsidian Metrology hero, Bento portfolio atlas, `⌘K` command palette, 3-step selector wizard, side-by-side comparison modal, master specs matrix, interactive SVG signal topology, native `<dialog>` modals, `<search>`, `<details>` disclosures, and `[popover]` menus.
-- `styles.css` — 2027 Obsidian × Porcelain Bento design system using CSS Grid, container queries, logical properties, `clamp()` typography, scroll-progress & view-timeline reveals, scroll-snap carousel, and `:user-invalid`/`:user-valid` validation states.
-- `data.js` — Verified catalog data extracted from the original site: 10 products (including the `MN19-MT` 9-parameter water quality table extracted from the original PNG spec image), 44 detectable gases, 16 water-quality subcategories, 9 industry cases, 2 scanned certificates, 10 solutions, and 10 news/selection articles.
-- `app.js` — Client-side rendering, adaptive header fitting, 4-slide hero exhibit carousel, 3-step model selector wizard, up-to-3-model comparison engine, `⌘K` command palette, live gas/case/solution filters, interactive system topology inspector, lightbox/detail dialogs, copy helpers, scrollspy, and accessible inquiry form handling.
-- `assets/img/` — Optimized WebP + PNG/JPG assets (`logo.png`, `qr-wechat.png`, real product photos, both certificate scans, 4 authentic industry case photos, and 5 replacement documentary scene images for cases where the original site had unrelated template stock photos).
+- `index.html` — Flagship landing page with Obsidian Metrology hero carousel, Bento portfolio atlas, 3-step selector wizard, master specs matrix, interactive SVG signal topology, `⌘K` command palette, certificates, and featured cases/solutions/news.
+- `products.html` — Full product directory covering the **10** flagship instruments, master comparison matrix, **44** detectable gases live index, **16** water-quality subcategories, and **97** single-gas/auxiliary listings grouped into `在线式单气系列`, `便携式单气系列`, and `专项监测与分析仪`.
+- `product.html?id=...` — Dynamic product detail page (specs table, features, `MN19-MT` 9-row water-quality table extracted from the original spec PNG, internal diagrams, compare toggle, and inquiry pre-fill).
+- `solutions.html` & `solution.html?id=...` — Filterable directory and full-text reader for all **20** industry solutions with sidebars and prev/next navigation.
+- `cases.html` & `case.html?id=...` — Filterable showcase and full-text reader for all **9** industry cases (4 authentic site photos + 5 replacement documentary scene images marked `场景示意图`).
+- `news.html` & `article.html?id=...` — Complete **57**-article archive from `sitemap.html`: **17** articles include full local text (`站内全文`) in `article.html`; **40** indexed entries link directly to their original `xmxsykj.com` URLs (`原站文章`).
+- `about.html` — Verified company profile, scope, qualifications, and scanned certificates.
+- `contact.html` — Contact info, hotline (`4000-777189`), WeChat QR, and static inquiry form supporting `?subject=...&content=...` pre-fill from any product, solution, case, or article page.
+- `sitemap.html`, `sitemap.xml`, `robots.txt`, `404.html` — Human-readable HTML sitemap, XML sitemap, crawler policy, and fallback error page.
 
-## Notes
+## Shared Assets & Scripts
 
-- **Inquiry form:** Static preview only — submitting generates a copyable summary, a `mailto:208014933@qq.com` link, and a direct link to `http://xmxsykj.com/index.php/feedback/`. Connect it to your backend API/CMS before production use.
-- **Certificate validity dates:** Both certificates show the exact dates printed on the scanned documents (`CNEx22.5122X`: valid through `2027-10-11`; `NH-201633647`: `2022-08-24` to `2023-08-23`, noted as a historical record).
-- **Original site discrepancies flagged:** Hero banner text `NMT/NA-101` vs. photo `AMT/YB-101`, placeholder `CCAEPI-EP-200X-XXX` text on the `MN-3000-Q` image, blank fax field, and vendor copyright `Copyright © 2012-2018 厦门风寰网络科技 版权所有`.
+- `styles.css` — 2027 Obsidian × Porcelain Bento design system using CSS Grid, container queries, logical properties, `clamp()` typography, scroll-progress/view-timeline reveals, scroll-snap carousel, `:user-invalid`/`:user-valid` states, and compact mobile compare dock.
+- `data.js` — Core verified catalog (`window.XSY_DATA`): 10 flagship products, 44 unique detectable gases, 16 water-quality subcategories, 9 cases, 2 scanned certificates, 10 homepage solution highlights, and 10 homepage news highlights.
+- `site-db.js` — Extended archive (`window.XSY_DB`): 20 full-text solutions, 9 full-text cases, 57 news/selection records (17 full-text, 40 external links), and 97 product variant listings.
+- `app.js` — Unified multi-page controller handling `localStorage`-persisted model comparison (`xsy_compare_ids`, up to 3 models), global `⌘K` search palette across all content types, adaptive navigation bar, reader pages, prev/next links, copy helpers, lightbox `<dialog>` modals, and accessible inquiry validation.
+- `assets/img/` — Optimized WebP + PNG/JPG imagery (`logo.png`, `qr-wechat.png`, real product photos, both certificate scans, `prod-210-water-spec.png`, `prod-58-alt`, 4 real case photos, and 5 replacement documentary scene images).
+
+## Transparency & Open Items for Site Owner
+
+- **Inquiry form:** Static preview only — submission opens a copyable summary dialog with a `mailto:208014933@qq.com` link and a direct link to `http://xmxsykj.com/index.php/feedback/`. Connect a backend endpoint or CMS before production deployment.
+- **Origin crawl coverage:** The original site returned HTTP `403` during archival after 51 subpages were captured, so crawling stopped respectfully without retrying or bypassing limits. As a result, 17 of 57 news articles are stored with full local text while the remaining 40 remain indexed with direct links to `xmxsykj.com`.
+- **Certificate dates (verbatim from scans):** `CNEx22.5122X` (`Ex db IIC T6 Gb`, `IP66`) is valid `2022-10-12` to `2027-10-11`; `NH-201633647` (Guangzhou Metrology, `N619-H2-2`) lists `2022-08-24` to `2023-08-23` and is labeled as a historical record.
+- **Original site discrepancies preserved/flagged:**
+  - Hero banner text `NMT/NA-101` vs. product photo `AMT/YB-101`.
+  - Placeholder `CCAEPI-EP-200X-XXX` text on the `MN-3000-Q` internal diagram image.
+  - Blank fax field and vendor copyright `Copyright © 2012-2018 厦门风寰网络科技 版权所有`.
+  - Typo `便捷式粉尘检测仪` (nameplate confirms `便携式`) and duplicate `检测检测仪` wording in original copy.
+  - Four duplicate product variant titles in the original `sitemap.html`: `便携式丙酮检测仪`, `便携式氮气检测仪`, `在线式氮气检测仪`, `在线式氯甲烷检测仪`.
+  - Solution `海上平台防灾减灾综合观测系统` (`sol-211`) contains a `斯坦道` mention verbatim from the original page.
+  - Original site used mismatched template photos for cases 10–14, replaced here with clearly labeled documentary scene images (`场景示意图`).

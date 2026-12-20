@@ -10,11 +10,10 @@
   <link rel="preload" as="image" href="assets/img/prod-56-fixed-4in1.webp" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-page="home">
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link visually-hidden">跳转至主要内容</a>
 
-  <!-- Top Utility Bar -->
   <div class="utility-bar">
     <div class="container utility-inner">
       <div class="utility-meta">
@@ -26,15 +25,14 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           全国咨询热线：4000-777189
         </a>
-        <a href="http://xmxsykj.com/sitemap.html" target="_blank" rel="noopener noreferrer">原站地图</a>
+        <a href="sitemap.html">网站地图</a>
       </div>
     </div>
   </div>
 
-  <!-- Sticky Glass Header -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="厦门市芯世源科技有限公司 首页">
+      <a class="brand" href="index.html" aria-label="厦门市芯世源科技有限公司 首页">
         <img class="brand-logo" src="assets/img/logo.png" alt="芯世源科技 XINSHIYUAN TECHNOLOGY" width="166" height="60">
         <span class="brand-divider" aria-hidden="true"></span>
         <span class="brand-name">厦门市芯世源科技有限公司</span>
@@ -47,14 +45,13 @@
         </button>
 
         <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="#top" aria-current="location">首页</a></li>
-          <li><a href="#products">产品矩阵</a></li>
-          <li><a href="#architecture">系统架构</a></li>
-          <li><a href="#cases">行业案例</a></li>
-          <li><a href="#certifications">资质认证</a></li>
-          <li><a href="#about">关于我们</a></li>
-          <li><a href="#solutions">解决方案</a></li>
-          <li><a href="#contact">联系我们</a></li>
+          <li><a href="index.html" aria-current="page">首页</a></li>
+          <li><a href="products.html">产品中心</a></li>
+          <li><a href="solutions.html">解决方案</a></li>
+          <li><a href="cases.html">行业案例</a></li>
+          <li><a href="news.html">新闻中心</a></li>
+          <li><a href="about.html">关于我们</a></li>
+          <li><a href="contact.html">联系我们</a></li>
         </ul>
       </nav>
 
@@ -64,13 +61,13 @@
           <span>检索</span>
           <span class="kbd" aria-hidden="true">⌘K</span>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="#inquiry">选型报价</a>
+        <a class="btn btn-primary btn-sm header-cta" href="contact.html#inquiry">选型报价</a>
       </div>
     </div>
   </header>
 
   <main id="main-content">
-    <!-- Chapter 1: Obsidian Metrology Hero -->
+<!-- Chapter 1: Obsidian Metrology Hero -->
     <section class="hero" id="top">
       <div class="container hero-inner">
         <div>
@@ -143,7 +140,7 @@
                   <h2 class="hero-slide-title">在线式多合一气体检测仪</h2>
                   <span class="hero-slide-model">N619-401 · ≤±2%F.S · T90≤20s</span>
                 </div>
-                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-56">参数详情</button>
+                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-56">快速参数</button>
               </div>
               <div class="hero-rated-box">
                 <span class="hero-rated-label">出厂默认量程与指标</span>
@@ -166,7 +163,7 @@
                   <h2 class="hero-slide-title">原位多参数水质分析仪</h2>
                   <span class="hero-slide-model">MN19-MT · 防玷污 &gt;8周 · 12V ≤5W</span>
                 </div>
-                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-210">参数详情</button>
+                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-210">快速参数</button>
               </div>
               <div class="hero-rated-box">
                 <span class="hero-rated-label">典型监测参数（共 9 项）</span>
@@ -192,7 +189,7 @@
                   <h2 class="hero-slide-title">泵吸式便携气体检测仪</h2>
                   <span class="hero-slide-model">MA19 · ≤±3% · T90≤20s</span>
                 </div>
-                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-54">参数详情</button>
+                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-54">快速参数</button>
               </div>
               <div class="hero-rated-box">
                 <span class="hero-rated-label">核心硬件指标</span>
@@ -218,7 +215,7 @@
                   <h2 class="hero-slide-title">车间粉尘检测仪</h2>
                   <span class="hero-slide-model">NM19/TCJ · RS485 / 4-20mA</span>
                 </div>
-                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-46">参数详情</button>
+                <button type="button" class="btn btn-glass btn-sm" data-open-product="pro-46">快速参数</button>
               </div>
               <div class="hero-rated-box">
                 <span class="hero-rated-label">核心监测指标</span>
@@ -306,7 +303,7 @@
             <div class="bento-foot"><span>打开架构视图</span><span aria-hidden="true">→</span></div>
           </a>
 
-          <a class="bento-card bento-span-4 reveal" href="#certifications">
+          <a class="bento-card bento-span-4 reveal" href="about.html#certifications">
             <div class="bento-top">
               <div class="bento-icon" aria-hidden="true">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -320,7 +317,7 @@
             <div class="bento-foot"><span>核验资质原件</span><span aria-hidden="true">→</span></div>
           </a>
 
-          <a class="bento-card bento-span-4 reveal" href="#cases">
+          <a class="bento-card bento-span-4 reveal" href="cases.html">
             <div class="bento-top">
               <div class="bento-icon" aria-hidden="true">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>
@@ -346,7 +343,7 @@
             <h2 class="section-title" id="products-heading">产品中心与工程参数矩阵</h2>
             <p class="section-subtitle">覆盖原官网全部 10 款在展仪器（含海洋水质监测 MN19-MT），支持智能选型筛选、最多 3 款并排参数对比与全表速查。</p>
           </div>
-          <a class="btn btn-secondary btn-sm" href="http://xmxsykj.com/index.php/pro/" target="_blank" rel="noopener noreferrer">原站产品目录</a>
+          <a class="btn btn-secondary btn-sm" href="products.html">完整产品中心（107 项）→</a>
         </div>
 
         <!-- Unified Search Bar -->
@@ -467,7 +464,7 @@
         <div class="gas-atlas" id="gases">
           <div class="gas-atlas-head">
             <div>
-              <h3 id="gas-atlas-heading">可检测气体速查索引</h3>
+              <h3 id="gas-atlas-heading">可检测气体速查索引（原官网收录 44 项）</h3>
               <p class="field-hint">点击任意气体即可直接带入下方询价表单；支持关键词实时筛选。</p>
             </div>
             <label class="visually-hidden" for="gas-filter-input">筛选气体名称</label>
@@ -542,7 +539,7 @@
             <h2 class="section-title" id="cases-heading">行业客户案例</h2>
             <p class="section-subtitle">整合原官网全部 9 个行业监测应用场景，支持按工况类别筛选；点击查看监测因子与系统配置详情。</p>
           </div>
-          <a class="btn btn-secondary btn-sm" href="http://xmxsykj.com/index.php/case/" target="_blank" rel="noopener noreferrer">原站全部案例</a>
+          <a class="btn btn-secondary btn-sm" href="cases.html">全部 9 大案例 →</a>
         </div>
 
         <div class="filter-chips" id="case-filters" role="group" aria-label="按行业分类筛选案例"></div>
@@ -618,7 +615,7 @@
             <h2 class="section-title" id="solutions-heading">行业解决方案</h2>
             <p class="section-subtitle">原官网公开发布的 10 篇海洋观测、水质在线监测、VOC 废气与智慧市政解决方案。</p>
           </div>
-          <a class="btn btn-secondary btn-sm" href="http://xmxsykj.com/index.php/jiejuefangan/" target="_blank" rel="noopener noreferrer">原站更多方案</a>
+          <a class="btn btn-secondary btn-sm" href="solutions.html">全部 20 篇方案 →</a>
         </div>
 
         <div class="filter-chips" id="solution-filters" role="group" aria-label="按主题筛选解决方案"></div>
@@ -640,7 +637,7 @@
           <div class="news-panel">
             <div class="news-panel-head">
               <h3>行业动态</h3>
-              <a href="http://xmxsykj.com/index.php/xingyedongtai/" target="_blank" rel="noopener noreferrer">更多动态 →</a>
+              <a href="news.html">全部 57 篇文章 →</a>
             </div>
             <ul class="news-list" id="news-industry"></ul>
           </div>
@@ -648,7 +645,7 @@
           <div class="news-panel">
             <div class="news-panel-head">
               <h3>选型知识</h3>
-              <a href="http://xmxsykj.com/index.php/chanpinhuodong/" target="_blank" rel="noopener noreferrer">更多知识 →</a>
+              <a href="news.html">全部 57 篇文章 →</a>
             </div>
             <ul class="news-list" id="news-selection"></ul>
           </div>
@@ -768,7 +765,6 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -776,33 +772,28 @@
           <div class="footer-brand-badge">
             <img src="assets/img/logo.png" alt="芯世源科技 XINSHIYUAN TECHNOLOGY" width="144" height="52" loading="lazy">
           </div>
-          <p class="footer-desc">
-            厦门市芯世源科技有限公司，扎根于“安全 + 环保”，提供气体检测、粉尘检测、水质分析仪表与系统集成服务。
-          </p>
+          <p class="footer-desc">厦门市芯世源科技有限公司，扎根于“安全 + 环保”，提供气体检测、粉尘检测、水质分析仪表与系统集成服务。</p>
         </div>
-
         <div class="footer-col">
-          <h4>页面导航</h4>
+          <h4>站点栏目</h4>
           <ul>
-            <li><a href="#top">网站首页</a></li>
-            <li><a href="#products">产品矩阵与参数表</a></li>
-            <li><a href="#architecture">系统集成架构</a></li>
-            <li><a href="#cases">行业客户案例</a></li>
-            <li><a href="#certifications">荣誉与资质证书</a></li>
+            <li><a href="index.html">网站首页</a></li>
+            <li><a href="products.html">产品中心（10 主机 + 97 单气）</a></li>
+            <li><a href="solutions.html">行业解决方案（20 篇全文）</a></li>
+            <li><a href="cases.html">行业客户案例（9 大行业）</a></li>
+            <li><a href="news.html">新闻中心与选型知识</a></li>
           </ul>
         </div>
-
         <div class="footer-col">
-          <h4>资源与原站</h4>
+          <h4>企业与索引</h4>
           <ul>
-            <li><a href="#solutions">行业解决方案</a></li>
-            <li><a href="#news">新闻中心与选型知识</a></li>
-            <li><a href="#inquiry">在线留言</a></li>
-            <li><a href="http://xmxsykj.com/sitemap.html" target="_blank" rel="noopener noreferrer">原站 HTML 地图</a></li>
-            <li><a href="http://xmxsykj.com/sitemap.xml" target="_blank" rel="noopener noreferrer">网站 XML 地图</a></li>
+            <li><a href="about.html">关于我们与资质认证</a></li>
+            <li><a href="contact.html">联系我们与在线留言</a></li>
+            <li><a href="sitemap.html">完整网站地图</a></li>
+            <li><a href="sitemap.xml">XML 地图</a></li>
+            <li><a href="http://xmxsykj.com/" target="_blank" rel="noopener noreferrer">原官网 xmxsykj.com</a></li>
           </ul>
         </div>
-
         <div class="footer-col">
           <h4>联系方式</h4>
           <ul>
@@ -813,25 +804,22 @@
           </ul>
         </div>
       </div>
-
       <div class="footer-bottom">
         <span>原官网版权声明：Copyright © 2012-2018 厦门风寰网络科技 版权所有</span>
         <div class="footer-legal-links">
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="tabular">备案号：闽ICP备2022010290号-1</a>
-          <a href="http://xmxsykj.com/" target="_blank" rel="noopener noreferrer">原官网 xmxsykj.com</a>
+          <a href="sitemap.html">网站地图</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Floating Side-by-Side Comparison Dock -->
   <div class="compare-dock" id="compare-dock" hidden role="region" aria-label="型号对比栏">
     <div class="compare-dock-pills" id="compare-dock-pills"></div>
     <button type="button" class="btn btn-glow btn-xs" id="open-compare-btn">并排对比</button>
     <button type="button" class="btn btn-glass btn-xs" id="clear-compare-btn">清空</button>
   </div>
 
-  <!-- Floating Support FAB -->
   <div class="fab-group">
     <button type="button" class="fab-btn fab-top" id="back-to-top" aria-label="返回顶部" hidden>
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
@@ -847,15 +835,15 @@
       <h2>联系客服与技术支持</h2>
       <button type="button" class="dialog-close" popovertarget="support-popover" popovertargetaction="hide" aria-label="关闭客服面板">×</button>
     </div>
-    <div style="display:grid; gap:0.45rem; font-size:0.86rem;">
+    <div style="display:grid;gap:0.45rem;font-size:0.86rem;">
       <div><strong>公司热线：</strong><a href="tel:4000777189" class="tabular">4000-777189</a></div>
       <div><strong>手机号码：</strong><a href="tel:18144145161" class="tabular">18144145161</a>（紫桐）</div>
       <div><strong>联系 QQ：</strong><span class="tabular">208014933</span></div>
       <div><strong>上班时间：</strong>周一到周五</div>
     </div>
-    <div style="display:grid; gap:0.42rem;">
+    <div style="display:grid;gap:0.42rem;">
       <a class="btn btn-primary btn-sm" href="https://p.qiao.baidu.com/cps/chat?siteId=18584503&userId=43441213&siteToken=5bd0e645aff4b88fc0aaa57b948a345a" target="_blank" rel="noopener noreferrer">打开百度商桥在线客服</a>
-      <a class="btn btn-secondary btn-sm" href="#inquiry" data-close-support>填写在线询价留言</a>
+      <a class="btn btn-secondary btn-sm" href="contact.html#inquiry" data-close-support>填写在线询价留言</a>
     </div>
     <div class="support-qr">
       <img src="assets/img/qr-wechat.png" alt="微信二维码" width="200" height="200" loading="lazy">
@@ -863,29 +851,20 @@
     </div>
   </div>
 
-  <!-- Native Modal Dialog: Command Palette (⌘K) -->
   <dialog id="cmd-dialog" class="dialog-cmd" closedby="any" aria-label="全站快速检索">
     <div class="cmd-input-bar">
       <svg class="icon" style="color:var(--cobalt);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <label for="cmd-input" class="visually-hidden">输入关键词快速跳转</label>
-      <input type="text" id="cmd-input" class="cmd-input" placeholder="搜索型号、气体、行业案例、解决方案或章节…" autocomplete="off" enterkeyhint="go" autofocus>
+      <input type="text" id="cmd-input" class="cmd-input" placeholder="搜索 107 款产品、44 气体、20 方案、9 案例、57 资讯…" autocomplete="off" enterkeyhint="go" autofocus>
       <form method="dialog"><button class="btn btn-secondary btn-xs" aria-label="关闭命令面板">ESC</button></form>
     </div>
     <div class="cmd-results" id="cmd-results" role="listbox" aria-label="快速跳转结果"></div>
-    <div class="cmd-foot">
-      <span>↑↓ 选择</span>
-      <span>↵ 打开</span>
-      <span>⌘K / Ctrl+K 随时唤起</span>
-    </div>
+    <div class="cmd-foot"><span>↑↓ 选择</span><span>↵ 打开</span><span>⌘K / Ctrl+K 随时唤起</span></div>
   </dialog>
 
-  <!-- Native Modal Dialog: Side-by-Side Comparison Matrix -->
   <dialog id="compare-dialog" class="dialog-wide" closedby="any" aria-labelledby="compare-dialog-title">
     <div class="dialog-head">
-      <div>
-        <h1 id="compare-dialog-title">产品参数并排对比</h1>
-        <span class="field-hint">所有数据均摘录自原官网公开参数及证书票面</span>
-      </div>
+      <div><h1 id="compare-dialog-title">产品参数并排对比</h1><span class="field-hint">所有数据均摘录自原官网公开参数及证书票面</span></div>
       <form method="dialog"><button class="dialog-close" aria-label="关闭对比弹窗">×</button></form>
     </div>
     <div class="dialog-body" id="compare-dialog-body"></div>
@@ -895,49 +874,23 @@
     </div>
   </dialog>
 
-  <!-- Native Modal Dialog: Product Details -->
   <dialog id="product-dialog" closedby="any" aria-labelledby="product-dialog-title">
     <div class="dialog-head">
-      <div>
-        <span class="cat-badge" id="pd-cat"></span>
-        <h1 id="product-dialog-title" style="margin-block-start:0.3rem;"></h1>
-        <span class="model-code" id="pd-model"></span>
-      </div>
+      <div><span class="cat-badge" id="pd-cat"></span><h1 id="product-dialog-title" style="margin-block-start:0.3rem;"></h1><span class="model-code" id="pd-model"></span></div>
       <form method="dialog"><button class="dialog-close" aria-label="关闭产品详情弹窗">×</button></form>
     </div>
     <div class="dialog-body" id="pd-body"></div>
     <div class="dialog-foot">
-      <a class="btn btn-ghost btn-sm" id="pd-orig-link" target="_blank" rel="noopener noreferrer">查看原站页面 →</a>
+      <a class="btn btn-ghost btn-sm" id="pd-orig-link" href="products.html">打开独立详情页 →</a>
       <button type="button" class="btn btn-secondary btn-sm" id="pd-compare-btn">+ 加入对比</button>
       <form method="dialog"><button class="btn btn-secondary btn-sm">关闭</button></form>
       <button type="button" class="btn btn-primary btn-sm" id="pd-inquire-btn">询价此型号</button>
     </div>
   </dialog>
 
-  <!-- Native Modal Dialog: Case Details -->
-  <dialog id="case-dialog" closedby="any" aria-labelledby="case-dialog-title">
-    <div class="dialog-head">
-      <div>
-        <span class="section-kicker" style="margin-block-end:0.15rem;">行业应用案例</span>
-        <h1 id="case-dialog-title"></h1>
-      </div>
-      <form method="dialog"><button class="dialog-close" aria-label="关闭案例详情弹窗">×</button></form>
-    </div>
-    <div class="dialog-body" id="cd-body"></div>
-    <div class="dialog-foot">
-      <a class="btn btn-ghost btn-sm" id="cd-orig-link" target="_blank" rel="noopener noreferrer">查看原站案例 →</a>
-      <form method="dialog"><button class="btn btn-secondary btn-sm">关闭</button></form>
-      <button type="button" class="btn btn-primary btn-sm" id="cd-inquire-btn">咨询同类方案</button>
-    </div>
-  </dialog>
-
-  <!-- Native Modal Dialog: Certificate Lightbox -->
   <dialog id="cert-dialog" class="dialog-cert" closedby="any" aria-labelledby="cert-dialog-title">
     <div class="dialog-head">
-      <div>
-        <h1 id="cert-dialog-title"></h1>
-        <span class="model-code" id="cert-dialog-no"></span>
-      </div>
+      <div><h1 id="cert-dialog-title"></h1><span class="model-code" id="cert-dialog-no"></span></div>
       <form method="dialog"><button class="dialog-close" aria-label="关闭证书预览弹窗">×</button></form>
     </div>
     <div class="dialog-body" id="cert-dialog-body"></div>
@@ -947,16 +900,13 @@
     </div>
   </dialog>
 
-  <!-- Native Modal Dialog: Inquiry Preview Summary -->
   <dialog id="inquiry-confirm-dialog" class="dialog-narrow" closedby="any" aria-labelledby="inq-confirm-title">
     <div class="dialog-head">
       <h1 id="inq-confirm-title">询价留言摘要已生成</h1>
       <form method="dialog"><button class="dialog-close" aria-label="关闭询价摘要弹窗">×</button></form>
     </div>
     <div class="dialog-body">
-      <p class="preview-notice">
-        本页为静态重设计演示版本，尚未连接原站后端接口，未向服务器发送数据。您可直接复制下方摘要、一键唤起邮件发送至 <strong>208014933@qq.com</strong>，或前往原官网留言页提交。
-      </p>
+      <p class="preview-notice">本页为静态完整重设计版本，尚未连接原站后端接口，未向服务器发送数据。您可直接复制下方摘要、唤起邮件发送至 <strong>208014933@qq.com</strong>，或前往原官网留言页提交。</p>
       <div class="confirm-box" id="inq-confirm-text"></div>
     </div>
     <div class="dialog-foot">
@@ -969,6 +919,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script defer src="data.js"></script>
+  <script defer src="site-db.js"></script>
   <script defer src="app.js"></script>
 </body>
 </html>

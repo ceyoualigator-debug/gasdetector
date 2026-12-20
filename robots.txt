@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ceyoualigator-debug.github.io/gasdetector/sitemap.xml

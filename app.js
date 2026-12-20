@@ -2,8 +2,10 @@
   "use strict";
 
   const DATA = window.XSY_DATA;
+  const DB = window.XSY_DB || { solutionsFull: [], casesFull: {}, newsAll: [], productVariants: [] };
   if (!DATA) return;
 
+  const PAGE = document.body.dataset.page || "home";
   const esc = (s) =>
     String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -12,18 +14,17 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
-  const prefersReducedMotion = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const qs = (key) => new URLSearchParams(window.location.search).get(key) || "";
 
   /* ------------------------------------------------------------------------
-     Scroll progress indicator fallback (native CSS scroll-timeline preferred)
+     Scroll progress indicator fallback
      ------------------------------------------------------------------------ */
   const progressBar = document.getElementById("scroll-progress");
   if (progressBar && !CSS.supports("animation-timeline", "scroll()")) {
     const updateProgress = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      progressBar.style.transform = `scaleX(${ratio})`;
+      progressBar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
     };
     window.addEventListener("scroll", updateProgress, { passive: true });
     updateProgress();
@@ -34,7 +35,6 @@
      ------------------------------------------------------------------------ */
   const toastEl = document.getElementById("toast");
   let toastTimer = 0;
-
   function showToast(msg) {
     if (!toastEl) return;
     clearTimeout(toastTimer);
@@ -57,12 +57,8 @@
     ta.style.cssText = "position:fixed;inset-block-start:-999px;opacity:0;";
     document.body.append(ta);
     ta.select();
-    try {
-      document.execCommand("copy");
-      showToast(successMsg);
-    } catch {
-      showToast("复制失败，请手动选中复制");
-    }
+    try { document.execCommand("copy"); showToast(successMsg); }
+    catch { showToast("复制失败，请手动选中复制"); }
     ta.remove();
   }
 
@@ -75,8 +71,19 @@
     return `<picture><source type="image/webp" srcset="${esc(item.imgBase)}.webp">${imgTag}</picture>`;
   }
 
+  function renderProseParagraphs(lines) {
+    return lines.map((line) => {
+      const clean = line.trim();
+      const isHeading =
+        (clean.startsWith("[") && clean.endsWith("]") && clean.length <= 24) ||
+        (/^([一二三四五六七八九十]+、|第[一二三四五六七八九十]+章|\d+\.\s*[\u4e00-\u9fa5]{2,14}$)/.test(clean) && clean.length <= 26) ||
+        (clean.endsWith("：") && clean.length <= 18);
+      return isHeading ? `<h2>${esc(clean.replace(/^\[|\]$/g, ""))}</h2>` : `<p>${esc(clean)}</p>`;
+    }).join("");
+  }
+
   /* ------------------------------------------------------------------------
-     Adaptive Header (inline vs native popover menu based on real fit)
+     Adaptive Header, Popover Fallbacks & Scroll-aware FABs
      ------------------------------------------------------------------------ */
   const header = document.getElementById("site-header");
   const headerInner = header?.querySelector(".header-inner");
@@ -86,23 +93,18 @@
   function syncHeaderLayout(force = false) {
     if (!header || !headerInner || !siteMenu) return;
     const width = header.clientWidth;
-    const isCurrentlyWide = header.classList.contains("is-wide");
-    if (!force && !isCurrentlyWide && width <= lastHeaderWidth && lastHeaderWidth !== 0) return;
+    const isWide = header.classList.contains("is-wide");
+    if (!force && !isWide && width <= lastHeaderWidth && lastHeaderWidth !== 0) return;
     lastHeaderWidth = width;
-
     let wasOpen = false;
-    try { wasOpen = !isCurrentlyWide && siteMenu.matches(":popover-open"); } catch { /* ignore */ }
-
+    try { wasOpen = !isWide && siteMenu.matches(":popover-open"); } catch { /* ignore */ }
     header.classList.add("is-measuring", "is-wide");
     siteMenu.removeAttribute("popover");
     const fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
-
     if (!fits) {
       header.classList.remove("is-wide");
       siteMenu.setAttribute("popover", "auto");
-      if (wasOpen && typeof siteMenu.showPopover === "function") {
-        try { siteMenu.showPopover(); } catch { /* ignore */ }
-      }
+      if (wasOpen) try { siteMenu.showPopover?.(); } catch { /* ignore */ }
     }
     requestAnimationFrame(() => header.classList.remove("is-measuring"));
   }
@@ -150,116 +152,41 @@
     window.addEventListener("scroll", toggleTopBtn, { passive: true });
     mobileMq.addEventListener?.("change", toggleTopBtn);
     toggleTopBtn();
-    backToTopBtn?.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    });
+    backToTopBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" }));
   }
 
   /* ------------------------------------------------------------------------
-     Dialog Light-Dismiss Fallback (Safari lacks closedby="any")
+     Dialog Light-Dismiss Fallback
      ------------------------------------------------------------------------ */
   if (!("closedBy" in HTMLDialogElement.prototype)) {
-    const isOutside = (e, dialog) => {
-      const r = dialog.getBoundingClientRect();
+    const isOutside = (e, d) => {
+      const r = d.getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
     };
-    document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
-      let pressedOutside = false;
-      dialog.addEventListener("pointerdown", (e) => { pressedOutside = isOutside(e, dialog); });
-      dialog.addEventListener("pointerup", (e) => {
-        if (pressedOutside && isOutside(e, dialog)) dialog.close();
-      });
+    document.querySelectorAll('dialog[closedby="any"]').forEach((d) => {
+      let downOut = false;
+      d.addEventListener("pointerdown", (e) => { downOut = isOutside(e, d); });
+      d.addEventListener("pointerup", (e) => { if (downOut && isOutside(e, d)) d.close(); });
     });
   }
-  document.querySelectorAll("dialog").forEach((d) => {
-    d.addEventListener("close", () => { d.returnValue = ""; });
-  });
+  document.querySelectorAll("dialog").forEach((d) => d.addEventListener("close", () => { d.returnValue = ""; }));
 
   /* ------------------------------------------------------------------------
-     Hero Spotlight Carousel
-     ------------------------------------------------------------------------ */
-  const heroTrack = document.getElementById("hero-track");
-  const heroMarkersWrap = document.getElementById("hero-markers");
-  const heroStatus = document.getElementById("hero-status");
-  if (heroTrack && heroMarkersWrap) {
-    const slides = [...heroTrack.querySelectorAll(".hero-slide")];
-    let settledIndex = 0;
-    let pendingTarget = null;
-    let scrollRaf = 0;
-    let settleTimer = 0;
-
-    const markers = slides.map((slide, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "carousel-marker";
-      btn.setAttribute("aria-label", slide.dataset.markerName || `第 ${i + 1} 项`);
-      btn.setAttribute("aria-current", i === 0 ? "true" : "false");
-      btn.addEventListener("click", () => goToSlide(i));
-      heroMarkersWrap.append(btn);
-      return btn;
-    });
-
-    function nearestIndex() {
-      const center = heroTrack.scrollLeft + heroTrack.clientWidth / 2;
-      let best = 0;
-      let bestDist = Infinity;
-      slides.forEach((slide, i) => {
-        const sCenter = slide.offsetLeft + slide.offsetWidth / 2;
-        const dist = Math.abs(sCenter - center);
-        if (dist < bestDist) { bestDist = dist; best = i; }
-      });
-      return best;
-    }
-
-    function updateMarkers(idx) {
-      markers.forEach((m, i) => m.setAttribute("aria-current", i === idx ? "true" : "false"));
-    }
-
-    function goToSlide(idx) {
-      const wrapped = (idx + slides.length) % slides.length;
-      pendingTarget = wrapped;
-      updateMarkers(wrapped);
-      const slide = slides[wrapped];
-      heroTrack.scrollTo({ left: slide.offsetLeft, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    }
-
-    function onSettle() {
-      const idx = nearestIndex();
-      pendingTarget = null;
-      updateMarkers(idx);
-      if (idx !== settledIndex) {
-        settledIndex = idx;
-        if (heroStatus) {
-          const title = slides[idx].querySelector(".hero-slide-title")?.textContent || "";
-          heroStatus.textContent = `当前显示第 ${idx + 1} 项，共 ${slides.length} 项：${title}`;
-        }
-      }
-    }
-
-    heroTrack.addEventListener("scroll", () => {
-      if (pendingTarget === null && !scrollRaf) {
-        scrollRaf = requestAnimationFrame(() => { updateMarkers(nearestIndex()); scrollRaf = 0; });
-      }
-      if (!("onscrollend" in window)) {
-        clearTimeout(settleTimer);
-        settleTimer = window.setTimeout(onSettle, 140);
-      }
-    }, { passive: true });
-    if ("onscrollend" in window) heroTrack.addEventListener("scrollend", onSettle);
-
-    document.querySelectorAll("[data-carousel-dir]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const base = pendingTarget !== null ? pendingTarget : nearestIndex();
-        goToSlide(base + (btn.dataset.carouselDir === "next" ? 1 : -1));
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     Side-by-Side Comparison State (up to 3 models)
+     Cross-Page Comparison State (persisted via localStorage)
      ------------------------------------------------------------------------ */
   const MAX_COMPARE = 3;
-  const compareIds = [];
+  const CMP_KEY = "xsy_compare_ids";
+  function loadCompare() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CMP_KEY) || "[]");
+      return Array.isArray(arr) ? arr.filter((id) => DATA.products.some((p) => p.id === id)).slice(0, MAX_COMPARE) : [];
+    } catch { return []; }
+  }
+  let compareIds = loadCompare();
+  function saveCompare() {
+    try { localStorage.setItem(CMP_KEY, JSON.stringify(compareIds)); } catch { /* ignore */ }
+  }
+
   const compareDock = document.getElementById("compare-dock");
   const comparePills = document.getElementById("compare-dock-pills");
   const compareDialog = document.getElementById("compare-dialog");
@@ -267,32 +194,22 @@
 
   function syncCompareUI() {
     document.querySelectorAll("[data-toggle-compare]").forEach((btn) => {
-      const id = btn.dataset.toggleCompare;
-      const inList = compareIds.includes(id);
+      const inList = compareIds.includes(btn.dataset.toggleCompare);
       btn.setAttribute("aria-pressed", inList ? "true" : "false");
-      if (btn.classList.contains("compare-toggle")) {
-        btn.textContent = inList ? "✓ 已对比" : "+ 对比";
-      } else {
-        btn.textContent = inList ? "已选对比" : "+ 对比";
-      }
+      if (btn.classList.contains("compare-toggle")) btn.textContent = inList ? "✓ 已对比" : "+ 对比";
+      else if (btn.dataset.cmpLabel) btn.textContent = inList ? "✓ 已加入对比" : btn.dataset.cmpLabel;
+      else btn.textContent = inList ? "已选对比" : "+ 对比";
     });
-
-    document.querySelectorAll(".product-card").forEach((card) => {
-      card.classList.toggle("is-compared", compareIds.includes(card.dataset.prodId));
-    });
-
+    document.querySelectorAll(".product-card").forEach((card) => card.classList.toggle("is-compared", compareIds.includes(card.dataset.prodId)));
     const pdCmpBtn = document.getElementById("pd-compare-btn");
     if (pdCmpBtn && activeProductModalId) {
-      const inList = compareIds.includes(activeProductModalId);
-      pdCmpBtn.textContent = inList ? "✓ 已加入对比" : "+ 加入对比";
+      pdCmpBtn.textContent = compareIds.includes(activeProductModalId) ? "✓ 已加入对比" : "+ 加入对比";
     }
-
     if (!compareDock || !comparePills) return;
     compareDock.hidden = compareIds.length === 0;
     comparePills.innerHTML = compareIds.map((id) => {
       const p = DATA.products.find((item) => item.id === id);
-      if (!p) return "";
-      return `<span class="compare-dock-pill">${esc(p.model)} <button type="button" data-remove-compare="${esc(id)}" aria-label="移除 ${esc(p.model)}">×</button></span>`;
+      return p ? `<span class="compare-dock-pill">${esc(p.model)} <button type="button" data-remove-compare="${esc(id)}" aria-label="移除 ${esc(p.model)}">×</button></span>` : "";
     }).join("");
     const openBtn = document.getElementById("open-compare-btn");
     if (openBtn) openBtn.textContent = `并排对比（${compareIds.length}/${MAX_COMPARE}）`;
@@ -304,14 +221,29 @@
       compareIds.splice(idx, 1);
       showToast("已移出对比栏");
     } else {
-      if (compareIds.length >= MAX_COMPARE) {
-        showToast(`最多同时对比 ${MAX_COMPARE} 款型号`);
-        return;
-      }
+      if (compareIds.length >= MAX_COMPARE) { showToast(`最多同时对比 ${MAX_COMPARE} 款型号`); return; }
       compareIds.push(id);
       showToast(`已加入对比（${compareIds.length}/${MAX_COMPARE}）`);
     }
+    saveCompare();
     syncCompareUI();
+  }
+
+  function goInquiry(subject, bodyText = "") {
+    const titleInput = document.getElementById("inq-title");
+    const contentInput = document.getElementById("inq-content");
+    if (titleInput) {
+      document.getElementById("inquiry")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      titleInput.value = subject;
+      titleInput.dispatchEvent(new Event("input", { bubbles: true }));
+      if (contentInput && bodyText) contentInput.value = bodyText;
+      window.setTimeout(() => titleInput.focus({ preventScroll: true }), 260);
+      showToast("已为您填入咨询内容");
+      return;
+    }
+    const params = new URLSearchParams({ subject });
+    if (bodyText) params.set("content", bodyText);
+    window.location.href = `contact.html?${params.toString()}#inquiry`;
   }
 
   function openCompareDialog() {
@@ -329,177 +261,109 @@
       ["外形尺寸", (p) => p.matrix.size],
       ["防爆 / 特点备注", (p) => p.matrix.ex]
     ];
-
     document.getElementById("compare-dialog-body").innerHTML = `
       <div class="table-scroll">
         <table class="spec-table">
           <caption>所选 ${selected.length} 款型号关键参数横向对照</caption>
-          <thead>
-            <tr>
-              <th scope="col">对比项</th>
-              ${selected.map((p) => `<th scope="col">${esc(p.name)}<br><span class="mono" style="color:#7dd3fc;font-weight:500;">${esc(p.model)}</span></th>`).join("")}
-            </tr>
-          </thead>
+          <thead><tr><th scope="col">对比项</th>${selected.map((p) => `<th scope="col"><a href="product.html?id=${esc(p.id)}" style="color:#fff;">${esc(p.name)}</a><br><span class="mono" style="color:#7dd3fc;font-weight:500;">${esc(p.model)}</span></th>`).join("")}</tr></thead>
           <tbody>
-            <tr>
-              <th scope="row">实物外观</th>
-              ${selected.map((p) => `<td><div style="block-size:96px;display:flex;align-items:center;justify-content:center;background:var(--studio);border-radius:8px;padding:6px;">${pictureHTML(p, { lazy: false, attrs: 'style="max-block-size:84px;inline-size:auto;object-fit:contain;mix-blend-mode:multiply;"' })}</div></td>`).join("")}
-            </tr>
+            <tr><th scope="row">实物外观</th>${selected.map((p) => `<td><div style="block-size:96px;display:flex;align-items:center;justify-content:center;background:var(--studio);border-radius:8px;padding:6px;">${pictureHTML(p, { lazy: false, attrs: 'style="max-block-size:84px;inline-size:auto;object-fit:contain;mix-blend-mode:multiply;"' })}</div></td>`).join("")}</tr>
             ${rows.map(([label, fn]) => `<tr><th scope="row">${esc(label)}</th>${selected.map((p) => `<td>${esc(fn(p))}</td>`).join("")}</tr>`).join("")}
           </tbody>
         </table>
       </div>
     `;
-
     document.getElementById("compare-inquire-btn").onclick = () => {
       compareDialog.close();
-      const models = selected.map((p) => `${p.name}（${p.model}）`).join("、");
-      prefillInquiry(`批量对比询价：${selected.map((p) => p.model).join(" / ")}`, `关注对比型号：${models}\n请提供选型建议与报价。`);
+      goInquiry(`批量对比询价：${selected.map((p) => p.model).join(" / ")}`, `关注对比型号：${selected.map((p) => `${p.name}（${p.model}）`).join("、")}\n请提供选型建议与报价。`);
     };
-
     compareDialog.showModal();
   }
 
   document.getElementById("open-compare-btn")?.addEventListener("click", openCompareDialog);
   document.getElementById("clear-compare-btn")?.addEventListener("click", () => {
-    compareIds.length = 0;
+    compareIds = [];
+    saveCompare();
     syncCompareUI();
     showToast("已清空对比栏");
   });
 
   /* ------------------------------------------------------------------------
-     Interactive 3-Step Model Selector Wizard
+     Shared Quick-Preview Modals (Product & Cert Lightbox)
      ------------------------------------------------------------------------ */
-  const wizardState = { medium: "any", deployment: "any", tag: "any" };
-  const wizardResultsEl = document.getElementById("wizard-results");
-  const TAG_LABELS = {
-    explosion: "防爆相关标识/设计",
-    multi: "多参数/多通道同测",
-    "high-temp": "高温烟气工况",
-    "anti-bio": "防生物附着 >8 周"
-  };
+  const productDialog = document.getElementById("product-dialog");
+  const certDialog = document.getElementById("cert-dialog");
 
-  function renderWizardResults() {
-    if (!wizardResultsEl) return;
-    const matched = DATA.products.filter((p) => {
-      if (wizardState.medium !== "any" && p.medium !== wizardState.medium) return false;
-      if (wizardState.deployment !== "any" && p.deployment !== wizardState.deployment) return false;
-      if (wizardState.tag !== "any" && !p.wizardTags.includes(wizardState.tag)) return false;
-      return true;
-    });
-
-    if (!matched.length) {
-      wizardResultsEl.innerHTML = `<p class="wizard-results-head">暂无同时满足上述全部条件的标准在展型号；可点击“重置条件”或 <button type="button" class="btn btn-ghost btn-xs" data-inquire-subject="咨询定制监测方案">发起定制咨询</button>（支持 1000+ 种需求订制）。</p>`;
+  function openProductModal(id) {
+    const p = DATA.products.find((item) => item.id === id);
+    if (!p || !productDialog) {
+      window.location.href = `product.html?id=${encodeURIComponent(id)}`;
       return;
     }
+    activeProductModalId = id;
+    const catEl = document.getElementById("pd-cat");
+    catEl.textContent = p.subcategory || p.categoryLabel;
+    catEl.dataset.cat = p.category;
+    document.getElementById("product-dialog-title").textContent = p.name;
+    document.getElementById("pd-model").textContent = `${p.model} · ${p.deploymentLabel}`;
+    const origLink = document.getElementById("pd-orig-link");
+    origLink.href = `product.html?id=${encodeURIComponent(p.id)}`;
+    origLink.removeAttribute("target");
+    origLink.textContent = "打开独立详情页 →";
+    document.getElementById("pd-compare-btn").onclick = () => toggleCompare(p.id);
+    document.getElementById("pd-inquire-btn").onclick = () => {
+      productDialog.close();
+      goInquiry(`咨询 ${p.name}（${p.model}）`);
+    };
+    syncCompareUI();
 
-    const activeCriteria = [
-      wizardState.medium !== "any" ? "监测对象匹配" : "",
-      wizardState.deployment !== "any" ? "部署方式匹配" : "",
-      wizardState.tag !== "any" ? (TAG_LABELS[wizardState.tag] || "") : ""
-    ].filter(Boolean);
+    const featuresHTML = p.features.length ? `<div><h2 style="font-size:1rem;color:var(--navy);margin-block-end:0.45rem;">主要特点</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : "";
+    const waterTableHTML = p.waterTable ? `<div class="table-scroll"><table class="spec-table"><caption>MN19-MT 多参数传感器指标（自原官网参数图提取）</caption><thead><tr><th scope="col">监测参数</th><th scope="col">检测原理</th><th scope="col">检测范围</th><th scope="col">响应时间</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const diagramHTML = p.diagram ? `<figure class="diagram-figure"><picture><source type="image/webp" srcset="${esc(p.diagram.imgBase)}.webp"><img src="${esc(p.diagram.imgBase)}.${esc(p.diagram.imgExt)}" alt="${esc(p.diagram.caption)}" width="${p.diagram.w}" height="${p.diagram.h}" loading="lazy"></picture><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : "";
 
-    wizardResultsEl.innerHTML = `
-      <div class="wizard-results-head">匹配到 <strong>${matched.length}</strong> 款在展型号${activeCriteria.length ? `（${esc(activeCriteria.join(" · "))}）` : "（当前为全部型号，可点击上方条件快速收窄）"}：</div>
-      <div class="wizard-rec-grid">
-        ${matched.slice(0, 6).map((p) => `
-          <div class="wizard-rec-card">
-            <div class="wizard-rec-top">
-              <span class="wizard-rec-title">${esc(p.name)}</span>
-              <span class="model-code">${esc(p.model)}</span>
-            </div>
-            <div class="wizard-rec-reasons">${esc(p.highlights.join(" · "))}</div>
-            <div style="display:flex;gap:0.4rem;margin-block-start:0.2rem;">
-              <button type="button" class="btn btn-secondary btn-xs" data-open-product="${esc(p.id)}">查看参数</button>
-              <button type="button" class="btn btn-ghost btn-xs" data-toggle-compare="${esc(p.id)}">+ 对比</button>
-            </div>
-          </div>
-        `).join("")}
+    document.getElementById("pd-body").innerHTML = `
+      <div class="dialog-split">
+        <div class="dialog-img-frame">${pictureHTML(p, { lazy: false })}</div>
+        <div style="display:grid;gap:0.85rem;">
+          <p style="font-size:0.94rem;line-height:1.75;color:var(--ink-body);">${esc(p.description)}</p>
+          <div class="spec-pills">${p.highlights.map((h) => `<span class="spec-pill">${esc(h)}</span>`).join("")}</div>
+        </div>
+      </div>
+      ${featuresHTML}${waterTableHTML}
+      <div class="table-scroll"><table class="spec-table"><caption>技术参数（摘录自原官网公开参数）</caption><tbody>${p.specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+      ${diagramHTML}
+    `;
+    productDialog.showModal();
+  }
+
+  function openCertModal(id) {
+    const c = DATA.certifications.find((item) => item.id === id);
+    if (!c || !certDialog) return;
+    document.getElementById("cert-dialog-title").textContent = c.title;
+    document.getElementById("cert-dialog-no").textContent = `证书编号：${c.certNo}`;
+    document.getElementById("cert-orig-link").href = c.url;
+    document.getElementById("cert-dialog-body").innerHTML = `
+      ${pictureHTML(c, { lazy: false, cls: "cert-full-img" })}
+      <div class="table-scroll">
+        <table class="spec-table"><caption>票面核验信息摘要</caption><tbody>
+          <tr><th scope="row">状态说明</th><td><span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span></td></tr>
+          <tr><th scope="row">发证机构</th><td>${esc(c.issuer)}</td></tr>
+          <tr><th scope="row">产品及型号</th><td>${esc(c.product)}</td></tr>
+          <tr><th scope="row">关键标志/结论</th><td>${esc(c.marking)}</td></tr>
+          <tr><th scope="row">依据标准</th><td>${esc(c.standards)}</td></tr>
+          <tr><th scope="row">票面日期</th><td class="tabular">${esc(c.validity)}</td></tr>
+          <tr><th scope="row">票面地址</th><td>${esc(c.printedAddress)}</td></tr>
+        </tbody></table>
       </div>
     `;
-    syncCompareUI();
+    certDialog.showModal();
   }
-
-  document.querySelectorAll("[data-wizard-group]").forEach((groupEl) => {
-    const key = groupEl.dataset.wizardGroup;
-    groupEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-wizard-val]");
-      if (!btn) return;
-      wizardState[key] = btn.dataset.wizardVal;
-      groupEl.querySelectorAll("[data-wizard-val]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-      renderWizardResults();
-    });
-  });
-
-  document.getElementById("wizard-reset-btn")?.addEventListener("click", () => {
-    wizardState.medium = "any";
-    wizardState.deployment = "any";
-    wizardState.tag = "any";
-    document.querySelectorAll("[data-wizard-group]").forEach((g) => {
-      g.querySelectorAll("[data-wizard-val]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.wizardVal === "any" ? "true" : "false"));
-    });
-    renderWizardResults();
-  });
 
   /* ------------------------------------------------------------------------
-     Products Grid, Category Tabs & Master Spec Matrix
+     Shared Product Cards / Wizard / Matrix / Gas Atlas Renderers
      ------------------------------------------------------------------------ */
-  const productTabs = document.getElementById("product-tabs");
-  const productGrid = document.getElementById("product-grid");
-
-  function countForCat(catId) {
-    return catId === "all" ? DATA.products.length : DATA.products.filter((p) => p.category === catId).length;
-  }
-
-  if (productTabs) {
-    DATA.categories.forEach((cat, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tab-btn";
-      btn.setAttribute("role", "tab");
-      btn.id = `tab-${cat.id}`;
-      btn.dataset.cat = cat.id;
-      btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
-      btn.setAttribute("tabindex", idx === 0 ? "0" : "-1");
-      btn.innerHTML = `${esc(cat.label)} <span class="tab-count">${countForCat(cat.id)}</span>`;
-      btn.addEventListener("click", () => selectCategory(cat.id, false));
-      productTabs.append(btn);
-    });
-
-    productTabs.addEventListener("keydown", (e) => {
-      const tabs = [...productTabs.querySelectorAll('[role="tab"]')];
-      const cur = tabs.indexOf(document.activeElement);
-      if (cur === -1) return;
-      let next = -1;
-      if (e.key === "ArrowRight") next = (cur + 1) % tabs.length;
-      else if (e.key === "ArrowLeft") next = (cur - 1 + tabs.length) % tabs.length;
-      else if (e.key === "Home") next = 0;
-      else if (e.key === "End") next = tabs.length - 1;
-      if (next !== -1) {
-        e.preventDefault();
-        tabs[next].focus();
-        selectCategory(tabs[next].dataset.cat, true);
-      }
-    });
-  }
-
-  function selectCategory(catId, fromKey) {
-    productTabs?.querySelectorAll('[role="tab"]').forEach((btn) => {
-      const sel = btn.dataset.cat === catId;
-      btn.setAttribute("aria-selected", sel ? "true" : "false");
-      btn.setAttribute("tabindex", sel ? "0" : "-1");
-      if (sel && !fromKey && typeof btn.scrollIntoView === "function") {
-        btn.scrollIntoView({ block: "nearest", inline: "nearest" });
-      }
-    });
-    productGrid?.setAttribute("aria-labelledby", `tab-${catId}`);
-    productGrid?.querySelectorAll(".product-card").forEach((card) => {
-      card.hidden = catId !== "all" && card.dataset.cat !== catId;
-    });
-  }
-
-  if (productGrid) {
-    productGrid.innerHTML = DATA.products.map((p) => `
+  function renderProductCard(p) {
+    return `
       <article class="product-card" data-cat="${esc(p.category)}" data-prod-id="${esc(p.id)}">
         <div class="product-media">
           <span class="deploy-chip">${esc(p.deploymentLabel)}</span>
@@ -510,185 +374,172 @@
           <span class="cat-badge" data-cat="${esc(p.category)}">${esc(p.categoryLabel)}</span>
           <span class="model-code">${esc(p.model)}</span>
         </div>
-        <h3 class="product-title">${esc(p.name)}</h3>
+        <h3 class="product-title"><a href="product.html?id=${esc(p.id)}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a></h3>
         <div class="product-body">
           <p class="product-summary">${esc(p.summary)}</p>
           <div class="spec-pills">${p.highlights.map((h) => `<span class="spec-pill">${esc(h)}</span>`).join("")}</div>
         </div>
         <div class="product-actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-open-product="${esc(p.id)}">查看参数详情</button>
+          <a class="btn btn-secondary btn-sm" href="product.html?id=${esc(p.id)}">查看详情页</a>
           <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="咨询 ${esc(p.name)}（${esc(p.model)}）">询价</button>
         </div>
       </article>
-    `).join("");
-  }
-
-  const matrixTbody = document.getElementById("matrix-tbody");
-  if (matrixTbody) {
-    matrixTbody.innerHTML = DATA.products.map((p) => `
-      <tr>
-        <th scope="row">${esc(p.name)}<br><span class="model-code">${esc(p.model)}</span></th>
-        <td data-label="类别 / 部署">${esc(p.categoryLabel)} · ${esc(p.deploymentLabel)}</td>
-        <td data-label="量程或通道">${esc(p.matrix.range)}</td>
-        <td data-label="精度 / 漂移">${esc(p.matrix.accuracy)}</td>
-        <td data-label="响应 / 采样">${esc(p.matrix.response)}</td>
-        <td data-label="防护等级">${esc(p.matrix.protection)}</td>
-        <td data-label="输出与供电">${esc(p.matrix.output)}<br><span style="color:var(--ink-muted);font-size:0.78rem;">${esc(p.matrix.power)}</span></td>
-        <td data-label="操作" style="white-space:nowrap;">
-          <button type="button" class="btn btn-ghost btn-xs" data-open-product="${esc(p.id)}">详情</button>
-          <button type="button" class="btn btn-secondary btn-xs" data-toggle-compare="${esc(p.id)}" aria-pressed="false">+ 对比</button>
-        </td>
-      </tr>
-    `).join("");
-  }
-
-  renderWizardResults();
-
-  // Bento Atlas jump links switch category automatically
-  document.querySelectorAll("[data-jump-cat]").forEach((el) => {
-    el.addEventListener("click", () => {
-      selectCategory(el.dataset.jumpCat, false);
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     Interactive 45-Gas Encyclopedia
-     ------------------------------------------------------------------------ */
-  const gasGroupsEl = document.getElementById("gas-groups");
-  const gasFilterInput = document.getElementById("gas-filter-input");
-
-  function renderGasGroups(filter = "") {
-    if (!gasGroupsEl) return;
-    const q = filter.trim().toLowerCase();
-    const html = Object.entries(DATA.detectableGases).map(([group, gases]) => {
-      const shown = q ? gases.filter((g) => g.toLowerCase().includes(q)) : gases;
-      if (!shown.length) return "";
-      return `
-        <div class="gas-group-card">
-          <div class="gas-group-title">
-            <span>${esc(group)}</span>
-            <span class="tab-count">${shown.length}</span>
-          </div>
-          <div class="tag-cloud">
-            ${shown.map((g) => `<button type="button" class="chip-btn" data-inquire-subject="咨询检测气体：${esc(g)}">${esc(g)}</button>`).join("")}
-          </div>
-        </div>
-      `;
-    }).join("");
-    gasGroupsEl.innerHTML = html || `<p class="field-hint">未找到包含“${esc(filter)}”的气体名称；您可直接点击询价说明定制气体需求。</p>`;
-  }
-  const gasAtlasHeading = document.getElementById("gas-atlas-heading");
-  const totalGasCount = Object.values(DATA.detectableGases).reduce((sum, arr) => sum + arr.length, 0);
-  if (gasAtlasHeading) gasAtlasHeading.textContent = `可检测气体速查索引（原官网收录 ${totalGasCount} 项）`;
-  renderGasGroups();
-  gasFilterInput?.addEventListener("input", () => renderGasGroups(gasFilterInput.value));
-
-  const waterSubcatsEl = document.getElementById("water-subcats");
-  if (waterSubcatsEl) {
-    waterSubcatsEl.innerHTML = DATA.waterSubcategories.map((item) => `
-      <a class="chip-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>
-    `).join("");
-  }
-
-  /* ------------------------------------------------------------------------
-     Interactive System Signal Topology (#architecture)
-     ------------------------------------------------------------------------ */
-  const archFlowEl = document.getElementById("arch-flow");
-  const archInspectorEl = document.getElementById("arch-inspector");
-
-  function renderArchInspector(nodeId) {
-    const node = DATA.architectureNodes.find((n) => n.id === nodeId) || DATA.architectureNodes[0];
-    if (!node || !archInspectorEl) return;
-    archFlowEl?.querySelectorAll("[data-arch-node]").forEach((btn) => {
-      btn.setAttribute("aria-pressed", btn.dataset.archNode === node.id ? "true" : "false");
-    });
-    const ctaBtn = node.productId
-      ? `<button type="button" class="btn btn-glow btn-sm" data-open-product="${esc(node.productId)}">查看关联型号参数</button>`
-      : `<button type="button" class="btn btn-glow btn-sm" data-open-case="${esc(node.caseId)}">查看冷链联动案例</button>`;
-    archInspectorEl.innerHTML = `
-      <div style="display:grid;gap:0.75rem;">
-        <span class="arch-layer">${esc(node.layer)}</span>
-        <h3>${esc(node.title)}</h3>
-        <div class="arch-inspector-models">${esc(node.models)}</div>
-        <p>${esc(node.summary)}</p>
-        <ul class="arch-points">${node.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-        ${ctaBtn}
-        <button type="button" class="btn btn-glass btn-sm" data-inquire-subject="咨询系统架构节点：${esc(node.title)}">咨询集成方案</button>
-      </div>
     `;
   }
 
-  if (archFlowEl) {
-    archFlowEl.innerHTML = DATA.architectureNodes.map((node, i) => `
-      <button type="button" class="arch-node${i === DATA.architectureNodes.length - 1 ? " is-wide" : ""}" data-arch-node="${esc(node.id)}" aria-pressed="${i === 0 ? "true" : "false"}">
-        <span class="arch-layer">${esc(node.layer)}</span>
-        <span class="arch-node-title">${esc(node.title)}</span>
-        <span class="arch-node-models">${esc(node.models)}</span>
-      </button>
-    `).join("");
-    archFlowEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-arch-node]");
-      if (btn) renderArchInspector(btn.dataset.archNode);
-    });
-    renderArchInspector(DATA.architectureNodes[0].id);
-  }
+  function initCatalogSection(initialCat = "all") {
+    const productTabs = document.getElementById("product-tabs");
+    const productGrid = document.getElementById("product-grid");
+    const matrixTbody = document.getElementById("matrix-tbody");
 
-  /* ------------------------------------------------------------------------
-     Editorial Bento Industry Cases + Category Filter
-     ------------------------------------------------------------------------ */
-  const caseFiltersEl = document.getElementById("case-filters");
-  const caseGrid = document.getElementById("case-grid");
+    function selectCategory(catId, fromKey) {
+      productTabs?.querySelectorAll('[role="tab"]').forEach((btn) => {
+        const sel = btn.dataset.cat === catId;
+        btn.setAttribute("aria-selected", sel ? "true" : "false");
+        btn.setAttribute("tabindex", sel ? "0" : "-1");
+        if (sel && !fromKey) btn.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      });
+      productGrid?.setAttribute("aria-labelledby", `tab-${catId}`);
+      productGrid?.querySelectorAll(".product-card").forEach((card) => {
+        card.hidden = catId !== "all" && card.dataset.cat !== catId;
+      });
+    }
 
-  if (caseFiltersEl) {
-    caseFiltersEl.innerHTML = DATA.caseFilters.map((f, i) => `
-      <button type="button" class="chip-btn" data-case-filter="${esc(f.id)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(f.label)}</button>
-    `).join("");
-    caseFiltersEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-case-filter]");
-      if (!btn) return;
-      const g = btn.dataset.caseFilter;
-      caseFiltersEl.querySelectorAll("[data-case-filter]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-      caseGrid?.querySelectorAll(".case-card").forEach((card) => {
-        card.hidden = g !== "all" && card.dataset.caseGroup !== g;
+    if (productTabs) {
+      productTabs.innerHTML = "";
+      DATA.categories.forEach((cat, idx) => {
+        const cnt = cat.id === "all" ? DATA.products.length : DATA.products.filter((p) => p.category === cat.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn";
+        btn.setAttribute("role", "tab");
+        btn.id = `tab-${cat.id}`;
+        btn.dataset.cat = cat.id;
+        btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+        btn.setAttribute("tabindex", idx === 0 ? "0" : "-1");
+        btn.innerHTML = `${esc(cat.label)} <span class="tab-count">${cnt}</span>`;
+        btn.addEventListener("click", () => selectCategory(cat.id, false));
+        productTabs.append(btn);
+      });
+      productTabs.addEventListener("keydown", (e) => {
+        const tabs = [...productTabs.querySelectorAll('[role="tab"]')];
+        const cur = tabs.indexOf(document.activeElement);
+        if (cur === -1) return;
+        let next = -1;
+        if (e.key === "ArrowRight") next = (cur + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") next = (cur - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next !== -1) { e.preventDefault(); tabs[next].focus(); selectCategory(tabs[next].dataset.cat, true); }
+      });
+    }
+    if (productGrid) productGrid.innerHTML = DATA.products.map(renderProductCard).join("");
+    if (initialCat && initialCat !== "all") selectCategory(initialCat, false);
+
+    if (matrixTbody) {
+      matrixTbody.innerHTML = DATA.products.map((p) => `
+        <tr>
+          <th scope="row"><a href="product.html?id=${esc(p.id)}" style="color:inherit;text-decoration:none;">${esc(p.name)}</a><br><span class="model-code">${esc(p.model)}</span></th>
+          <td data-label="类别 / 部署">${esc(p.categoryLabel)} · ${esc(p.deploymentLabel)}</td>
+          <td data-label="量程或通道">${esc(p.matrix.range)}</td>
+          <td data-label="精度 / 漂移">${esc(p.matrix.accuracy)}</td>
+          <td data-label="响应 / 采样">${esc(p.matrix.response)}</td>
+          <td data-label="防护等级">${esc(p.matrix.protection)}</td>
+          <td data-label="输出与供电">${esc(p.matrix.output)}<br><span style="color:var(--ink-muted);font-size:0.78rem;">${esc(p.matrix.power)}</span></td>
+          <td data-label="操作" style="white-space:nowrap;">
+            <a class="btn btn-ghost btn-xs" href="product.html?id=${esc(p.id)}">详情</a>
+            <button type="button" class="btn btn-secondary btn-xs" data-toggle-compare="${esc(p.id)}" aria-pressed="false">+ 对比</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // Wizard
+    const wizardState = { medium: "any", deployment: "any", tag: "any" };
+    const wizardResultsEl = document.getElementById("wizard-results");
+    const TAG_LABELS = { explosion: "防爆相关标识/设计", multi: "多参数/多通道同测", "high-temp": "高温烟气工况", "anti-bio": "防生物附着 >8 周" };
+    function renderWizard() {
+      if (!wizardResultsEl) return;
+      const matched = DATA.products.filter((p) =>
+        (wizardState.medium === "any" || p.medium === wizardState.medium) &&
+        (wizardState.deployment === "any" || p.deployment === wizardState.deployment) &&
+        (wizardState.tag === "any" || p.wizardTags.includes(wizardState.tag))
+      );
+      if (!matched.length) {
+        wizardResultsEl.innerHTML = `<p class="wizard-results-head">暂无同时满足上述全部条件的标准在展型号；可点击“重置条件”或 <button type="button" class="btn btn-ghost btn-xs" data-inquire-subject="咨询定制监测方案">发起定制咨询</button>（支持 1000+ 种需求订制）。</p>`;
+        return;
+      }
+      const crit = [
+        wizardState.medium !== "any" ? "监测对象匹配" : "",
+        wizardState.deployment !== "any" ? "部署方式匹配" : "",
+        wizardState.tag !== "any" ? (TAG_LABELS[wizardState.tag] || "") : ""
+      ].filter(Boolean);
+      wizardResultsEl.innerHTML = `
+        <div class="wizard-results-head">匹配到 <strong>${matched.length}</strong> 款在展型号${crit.length ? `（${esc(crit.join(" · "))}）` : "（当前为全部型号，可点击上方条件快速收窄）"}：</div>
+        <div class="wizard-rec-grid">
+          ${matched.slice(0, 6).map((p) => `
+            <div class="wizard-rec-card">
+              <div class="wizard-rec-top"><span class="wizard-rec-title">${esc(p.name)}</span><span class="model-code">${esc(p.model)}</span></div>
+              <div class="wizard-rec-reasons">${esc(p.highlights.join(" · "))}</div>
+              <div style="display:flex;gap:0.4rem;margin-block-start:0.2rem;">
+                <a class="btn btn-secondary btn-xs" href="product.html?id=${esc(p.id)}">查看详情</a>
+                <button type="button" class="btn btn-ghost btn-xs" data-toggle-compare="${esc(p.id)}">+ 对比</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      syncCompareUI();
+    }
+    document.querySelectorAll("[data-wizard-group]").forEach((g) => {
+      g.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-wizard-val]");
+        if (!btn) return;
+        wizardState[g.dataset.wizardGroup] = btn.dataset.wizardVal;
+        g.querySelectorAll("[data-wizard-val]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        renderWizard();
       });
     });
+    document.getElementById("wizard-reset-btn")?.addEventListener("click", () => {
+      Object.assign(wizardState, { medium: "any", deployment: "any", tag: "any" });
+      document.querySelectorAll("[data-wizard-group]").forEach((g) => {
+        g.querySelectorAll("[data-wizard-val]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.wizardVal === "any" ? "true" : "false"));
+      });
+      renderWizard();
+    });
+    renderWizard();
+
+    // Gas Atlas
+    const gasGroupsEl = document.getElementById("gas-groups");
+    const gasFilterInput = document.getElementById("gas-filter-input");
+    const gasAtlasHeading = document.getElementById("gas-atlas-heading");
+    const totalGasCount = Object.values(DATA.detectableGases).reduce((s, a) => s + a.length, 0);
+    if (gasAtlasHeading) gasAtlasHeading.textContent = `可检测气体速查索引（原官网收录 ${totalGasCount} 项）`;
+    function renderGases(f = "") {
+      if (!gasGroupsEl) return;
+      const q = f.trim().toLowerCase();
+      gasGroupsEl.innerHTML = Object.entries(DATA.detectableGases).map(([group, gases]) => {
+        const shown = q ? gases.filter((g) => g.toLowerCase().includes(q)) : gases;
+        if (!shown.length) return "";
+        return `<div class="gas-group-card"><div class="gas-group-title"><span>${esc(group)}</span><span class="tab-count">${shown.length}</span></div><div class="tag-cloud">${shown.map((g) => `<button type="button" class="chip-btn" data-inquire-subject="咨询检测气体：${esc(g)}">${esc(g)}</button>`).join("")}</div></div>`;
+      }).join("") || `<p class="field-hint">未找到“${esc(f)}”，可直接点击询价说明定制气体需求。</p>`;
+    }
+    renderGases();
+    gasFilterInput?.addEventListener("input", () => renderGases(gasFilterInput.value));
+
+    const waterSubEl = document.getElementById("water-subcats");
+    if (waterSubEl) {
+      waterSubEl.innerHTML = DATA.waterSubcategories.map((item) => `<a class="chip-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>`).join("");
+    }
   }
 
-  if (caseGrid) {
-    caseGrid.innerHTML = DATA.cases.map((c, idx) => `
-      <article class="case-card${c.featured ? " is-featured" : ""}" data-case-group="${esc(c.group)}">
-        <div class="case-media">
-          ${pictureHTML(c, { lazy: true })}
-          <div class="case-overlay-tags">
-            <span class="case-num">CASE ${String(idx + 1).padStart(2, "0")}</span>
-            <span class="case-group-pill">${esc(c.groupLabel)}</span>
-          </div>
-        </div>
-        <div class="case-body">
-          <h3 class="case-title">${esc(c.title)}</h3>
-          <div class="case-gases">${esc(c.gases)}</div>
-          <p class="case-summary">${esc(c.summary)}</p>
-        </div>
-        <div class="case-foot">
-          <span class="field-hint">${esc(c.sceneNote)}</span>
-          <button type="button" class="btn btn-secondary btn-sm" data-open-case="${esc(c.id)}">查看详情</button>
-        </div>
-      </article>
-    `).join("");
-  }
-
-  /* ------------------------------------------------------------------------
-     Certifications, About, Pledges, Filterable Solutions & News
-     ------------------------------------------------------------------------ */
-  const certGrid = document.getElementById("cert-grid");
-  if (certGrid) {
-    certGrid.innerHTML = DATA.certifications.map((c) => `
+  function initCertsGrid() {
+    const el = document.getElementById("cert-grid");
+    if (!el) return;
+    el.innerHTML = DATA.certifications.map((c) => `
       <article class="cert-card">
         <button type="button" class="cert-thumb-btn" data-open-cert="${esc(c.id)}" aria-label="放大查看 ${esc(c.title)} 扫描件">
-          ${pictureHTML(c, { lazy: true })}
-          <span class="cert-zoom-hint">放大查看</span>
+          ${pictureHTML(c, { lazy: true })}<span class="cert-zoom-hint">放大查看</span>
         </button>
         <div class="cert-info">
           <span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span>
@@ -709,391 +560,81 @@
     `).join("");
   }
 
-  const aboutProse = document.getElementById("about-prose");
-  if (aboutProse) aboutProse.innerHTML = DATA.company.introParagraphs.slice(0, 3).map((p) => `<p>${esc(p)}</p>`).join("");
-  const aboutMission = document.getElementById("about-mission");
-  if (aboutMission) aboutMission.textContent = DATA.company.introParagraphs[3];
-  const sectorList = document.getElementById("sector-list");
-  if (sectorList) sectorList.innerHTML = DATA.company.sectors.map((s) => `<li class="sector-item">${esc(s)}</li>`).join("");
-  const pledgeGrid = document.getElementById("pledge-grid");
-  if (pledgeGrid) {
-    pledgeGrid.innerHTML = DATA.company.servicePledges.map((pl) => `
-      <article class="pledge-card">
-        <span class="pledge-num">${esc(pl.index)}</span>
-        <h3 class="pledge-title">${esc(pl.title)}</h3>
-        <p class="pledge-detail">${esc(pl.detail)}</p>
+  function initCasesGrid() {
+    const caseFiltersEl = document.getElementById("case-filters");
+    const caseGrid = document.getElementById("case-grid");
+    if (!caseGrid) return;
+    if (caseFiltersEl) {
+      caseFiltersEl.innerHTML = DATA.caseFilters.map((f, i) => `<button type="button" class="chip-btn" data-case-filter="${esc(f.id)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(f.label)}</button>`).join("");
+      caseFiltersEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-case-filter]");
+        if (!btn) return;
+        const g = btn.dataset.caseFilter;
+        caseFiltersEl.querySelectorAll("[data-case-filter]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        caseGrid.querySelectorAll(".case-card").forEach((card) => { card.hidden = g !== "all" && card.dataset.caseGroup !== g; });
+      });
+    }
+    caseGrid.innerHTML = DATA.cases.map((c, idx) => `
+      <article class="case-card" data-case-group="${esc(c.group)}">
+        <div class="case-media">
+          ${pictureHTML(c, { lazy: true })}
+          <div class="case-overlay-tags">
+            <span class="case-num">CASE ${String(idx + 1).padStart(2, "0")}</span>
+            <span class="case-group-pill">${esc(c.groupLabel)}</span>
+          </div>
+        </div>
+        <div class="case-body">
+          <h3 class="case-title"><a href="case.html?id=${esc(c.id)}" style="color:inherit;text-decoration:none;">${esc(c.title)}</a></h3>
+          <div class="case-gases">${esc(c.gases)}</div>
+          <p class="case-summary">${esc(c.summary)}</p>
+        </div>
+        <div class="case-foot">
+          <span class="field-hint">${esc(c.sceneNote)}</span>
+          <a class="btn btn-secondary btn-sm" href="case.html?id=${esc(c.id)}">查看详情</a>
+        </div>
       </article>
     `).join("");
   }
 
-  const solFiltersEl = document.getElementById("solution-filters");
-  const solutionGrid = document.getElementById("solution-grid");
-  if (solFiltersEl) {
-    solFiltersEl.innerHTML = DATA.solutionTags.map((t, i) => `
-      <button type="button" class="chip-btn" data-sol-filter="${esc(t)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(t)}</button>
-    `).join("");
-    solFiltersEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-sol-filter]");
-      if (!btn) return;
-      const tag = btn.dataset.solFilter;
-      solFiltersEl.querySelectorAll("[data-sol-filter]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-      solutionGrid?.querySelectorAll(".solution-item").forEach((el) => {
-        el.hidden = tag !== "全部" && el.dataset.solTag !== tag;
-      });
-    });
-  }
-  if (solutionGrid) {
-    solutionGrid.innerHTML = DATA.solutions.map((s) => `
-      <a class="solution-item" data-sol-tag="${esc(s.tag)}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">
-        <span class="sol-tag">${esc(s.tag)}</span>
-        <span class="sol-body">
-          <span class="sol-title">${esc(s.title)}</span>
-          <span class="sol-date">${esc(s.date)}</span>
-        </span>
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ink-muted);"><path d="M7 17 17 7M7 7h10v10"/></svg>
-      </a>
-    `).join("");
-  }
-
-  function renderNewsList(elId, items) {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    el.innerHTML = items.map((n) => `
-      <li>
-        <a class="news-link" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">
-          <span>${esc(n.title)}</span>
-          <time class="news-date" datetime="${esc(n.date)}">${esc(n.date)}</time>
-        </a>
-      </li>
-    `).join("");
-  }
-  renderNewsList("news-industry", DATA.news.industry);
-  renderNewsList("news-selection", DATA.news.selection);
-
-  /* ------------------------------------------------------------------------
-     Product, Case & Certificate Modals
-     ------------------------------------------------------------------------ */
-  const productDialog = document.getElementById("product-dialog");
-  const caseDialog = document.getElementById("case-dialog");
-  const certDialog = document.getElementById("cert-dialog");
-
-  function openProductModal(id) {
-    const p = DATA.products.find((item) => item.id === id);
-    if (!p || !productDialog) return;
-    activeProductModalId = id;
-    const catEl = document.getElementById("pd-cat");
-    catEl.textContent = p.subcategory || p.categoryLabel;
-    catEl.dataset.cat = p.category;
-    document.getElementById("product-dialog-title").textContent = p.name;
-    document.getElementById("pd-model").textContent = `${p.model} · ${p.deploymentLabel}`;
-    document.getElementById("pd-orig-link").href = p.url;
-    document.getElementById("pd-compare-btn").onclick = () => toggleCompare(p.id);
-    document.getElementById("pd-inquire-btn").onclick = () => {
-      productDialog.close();
-      prefillInquiry(`咨询 ${p.name}（${p.model}）`);
-    };
-    syncCompareUI();
-
-    const featuresHTML = p.features.length
-      ? `<div><h2 style="font-size:1rem;color:var(--navy);margin-block-end:0.45rem;">主要特点</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`
-      : "";
-    const specTableHTML = `
-      <div class="table-scroll">
-        <table class="spec-table">
-          <caption>技术参数（摘录自原官网公开参数）</caption>
-          <tbody>${p.specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody>
-        </table>
-      </div>
-    `;
-    const waterTableHTML = p.waterTable
-      ? `<div class="table-scroll"><table class="spec-table"><caption>MN19-MT 多参数传感器指标（自原官网参数图提取）</caption><thead><tr><th scope="col">监测参数</th><th scope="col">检测原理</th><th scope="col">检测范围</th><th scope="col">响应时间</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>`
-      : "";
-    const diagramHTML = p.diagram
-      ? `<figure class="diagram-figure"><picture><source type="image/webp" srcset="${esc(p.diagram.imgBase)}.webp"><img src="${esc(p.diagram.imgBase)}.${esc(p.diagram.imgExt)}" alt="${esc(p.diagram.caption)}" width="${p.diagram.w}" height="${p.diagram.h}" loading="lazy"></picture><figcaption>${esc(p.diagram.caption)}</figcaption></figure>`
-      : "";
-
-    document.getElementById("pd-body").innerHTML = `
-      <div class="dialog-split">
-        <div class="dialog-img-frame">${pictureHTML(p, { lazy: false })}</div>
-        <div style="display:grid;gap:0.85rem;">
-          <p style="font-size:0.94rem;line-height:1.75;color:var(--ink-body);">${esc(p.description)}</p>
-          <div class="spec-pills">${p.highlights.map((h) => `<span class="spec-pill">${esc(h)}</span>`).join("")}</div>
-        </div>
-      </div>
-      ${featuresHTML}${waterTableHTML}${specTableHTML}${diagramHTML}
-    `;
-    productDialog.showModal();
-  }
-
-  function openCaseModal(id) {
-    const c = DATA.cases.find((item) => item.id === id);
-    if (!c || !caseDialog) return;
-    document.getElementById("case-dialog-title").textContent = c.title;
-    document.getElementById("cd-orig-link").href = c.url;
-    document.getElementById("cd-inquire-btn").onclick = () => {
-      caseDialog.close();
-      prefillInquiry(`咨询“${c.title}”同类监测方案`);
-    };
-    document.getElementById("cd-body").innerHTML = `
-      <figure class="diagram-figure">${pictureHTML(c, { lazy: false })}<figcaption>${esc(c.alt)} · ${esc(c.sceneNote)}</figcaption></figure>
-      <div class="case-gases"><strong>监测因子：</strong>${esc(c.gases)}</div>
-      <div style="display:grid;gap:0.75rem;font-size:0.94rem;line-height:1.8;color:var(--ink-body);">${c.detail.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-    `;
-    caseDialog.showModal();
-  }
-
-  function openCertModal(id) {
-    const c = DATA.certifications.find((item) => item.id === id);
-    if (!c || !certDialog) return;
-    document.getElementById("cert-dialog-title").textContent = c.title;
-    document.getElementById("cert-dialog-no").textContent = `证书编号：${c.certNo}`;
-    document.getElementById("cert-orig-link").href = c.url;
-    document.getElementById("cert-dialog-body").innerHTML = `
-      ${pictureHTML(c, { lazy: false, cls: "cert-full-img" })}
-      <div class="table-scroll">
-        <table class="spec-table">
-          <caption>票面核验信息摘要</caption>
-          <tbody>
-            <tr><th scope="row">状态说明</th><td><span class="status-pill ${c.statusTone === "valid" ? "is-valid" : "is-note"}">${esc(c.status)}</span></td></tr>
-            <tr><th scope="row">发证机构</th><td>${esc(c.issuer)}</td></tr>
-            <tr><th scope="row">产品及型号</th><td>${esc(c.product)}</td></tr>
-            <tr><th scope="row">关键标志/结论</th><td>${esc(c.marking)}</td></tr>
-            <tr><th scope="row">依据标准</th><td>${esc(c.standards)}</td></tr>
-            <tr><th scope="row">票面日期</th><td class="tabular">${esc(c.validity)}</td></tr>
-            <tr><th scope="row">票面地址</th><td>${esc(c.printedAddress)}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    `;
-    certDialog.showModal();
-  }
-
-  function prefillInquiry(subject, bodyText = "") {
-    const titleInput = document.getElementById("inq-title");
-    const contentInput = document.getElementById("inq-content");
-    document.getElementById("inquiry")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-    if (titleInput) {
-      titleInput.value = subject;
-      titleInput.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-    if (contentInput && bodyText) contentInput.value = bodyText;
-    window.setTimeout(() => titleInput?.focus({ preventScroll: true }), 260);
-    showToast("已为您填入咨询内容");
-  }
-
-  /* ------------------------------------------------------------------------
-     Global Event Delegation
-     ------------------------------------------------------------------------ */
-  const searchInput = document.getElementById("site-search-input");
-  document.addEventListener("click", (e) => {
-    const prodBtn = e.target.closest("[data-open-product]");
-    if (prodBtn) return openProductModal(prodBtn.dataset.openProduct);
-    const caseBtn = e.target.closest("[data-open-case]");
-    if (caseBtn) return openCaseModal(caseBtn.dataset.openCase);
-    const certBtn = e.target.closest("[data-open-cert]");
-    if (certBtn) return openCertModal(certBtn.dataset.openCert);
-    const cmpBtn = e.target.closest("[data-toggle-compare]");
-    if (cmpBtn) return toggleCompare(cmpBtn.dataset.toggleCompare);
-    const rmCmp = e.target.closest("[data-remove-compare]");
-    if (rmCmp) return toggleCompare(rmCmp.dataset.removeCompare);
-    const inqBtn = e.target.closest("[data-inquire-subject]");
-    if (inqBtn) return prefillInquiry(inqBtn.dataset.inquireSubject);
-    const qsBtn = e.target.closest("[data-quick-search]");
-    if (qsBtn && searchInput) {
-      searchInput.value = qsBtn.dataset.quickSearch;
-      runSearch(qsBtn.dataset.quickSearch);
-    }
-  });
-
-  /* ------------------------------------------------------------------------
-     Search Engine (shared between on-page <search> & ⌘K Command Palette)
-     ------------------------------------------------------------------------ */
-  function queryIndex(raw) {
-    const q = String(raw || "").trim().toLowerCase();
-    const hits = [];
-    const navSections = [
-      { title: "产品矩阵与智能选型", meta: "章节 #products", hash: "#products" },
-      { title: "全系列参数速查总表", meta: "章节 #specs-overview", hash: "#specs-overview" },
-      { title: "监测与报警联动系统架构", meta: "章节 #architecture", hash: "#architecture" },
-      { title: "行业客户案例（9 大行业）", meta: "章节 #cases", hash: "#cases" },
-      { title: "防爆与检定资质证书", meta: "章节 #certifications", hash: "#certifications" },
-      { title: "联系我们与在线留言", meta: "章节 #inquiry", hash: "#inquiry" }
-    ];
-
-    if (!q) {
-      navSections.forEach((s) => hits.push({ kind: "导航", title: s.title, meta: s.meta, hash: s.hash }));
-      DATA.products.slice(0, 6).forEach((p) => hits.push({ kind: "产品", title: `${p.name}（${p.model}）`, meta: p.categoryLabel, productId: p.id }));
-      return hits;
-    }
-
-    DATA.products.forEach((p) => {
-      const hay = `${p.name} ${p.model} ${p.categoryLabel} ${p.subcategory} ${p.summary} ${p.description} ${p.specs.flat().join(" ")}`.toLowerCase();
-      if (hay.includes(q)) hits.push({ kind: "产品", title: `${p.name}（${p.model}）`, meta: p.categoryLabel, productId: p.id });
-    });
-    Object.entries(DATA.detectableGases).forEach(([group, gases]) => {
-      gases.forEach((g) => {
-        if (g.toLowerCase().includes(q)) hits.push({ kind: "气体", title: g, meta: `${group} · 点击询价`, gas: g });
-      });
-    });
-    DATA.cases.forEach((c) => {
-      if (`${c.title} ${c.gases} ${c.summary} ${c.detail.join(" ")}`.toLowerCase().includes(q)) {
-        hits.push({ kind: "案例", title: c.title, meta: c.groupLabel, caseId: c.id });
-      }
-    });
-    DATA.certifications.forEach((c) => {
-      if (`${c.title} ${c.certNo} ${c.marking} ${c.issuer}`.toLowerCase().includes(q)) {
-        hits.push({ kind: "证书", title: c.title, meta: c.certNo, certId: c.id });
-      }
-    });
-    DATA.solutions.forEach((s) => {
-      if (`${s.title} ${s.tag}`.toLowerCase().includes(q)) {
-        hits.push({ kind: "方案", title: s.title, meta: `${s.tag} · ${s.date}`, href: s.url });
-      }
-    });
-    [...DATA.news.industry, ...DATA.news.selection].forEach((n) => {
-      if (n.title.toLowerCase().includes(q)) hits.push({ kind: "知识", title: n.title, meta: n.date, href: n.url });
-    });
-    navSections.forEach((s) => {
-      if (s.title.toLowerCase().includes(q)) hits.push({ kind: "导航", title: s.title, meta: s.meta, hash: s.hash });
-    });
-    return hits;
-  }
-
-  function executeHit(hit) {
-    if (hit.productId) return openProductModal(hit.productId);
-    if (hit.caseId) return openCaseModal(hit.caseId);
-    if (hit.certId) return openCertModal(hit.certId);
-    if (hit.gas) return prefillInquiry(`咨询检测气体：${hit.gas}`);
-    if (hit.hash) {
-      document.querySelector(hit.hash)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
-      return;
-    }
-    if (hit.href) window.open(hit.href, "_blank", "noopener,noreferrer");
-  }
-
-  const searchForm = document.getElementById("site-search-form");
-  const searchTray = document.getElementById("search-results");
-  const searchSummary = document.getElementById("search-results-summary");
-  const searchGrid = document.getElementById("search-results-grid");
-  const searchClear = document.getElementById("search-clear-btn");
-
-  function runSearch(raw) {
-    const q = String(raw || "").trim();
-    if (!q || !searchTray || !searchGrid || !searchSummary) {
-      if (searchTray) searchTray.hidden = true;
-      return;
-    }
-    const hits = queryIndex(q);
-    searchTray.hidden = false;
-    searchSummary.textContent = hits.length
-      ? `“${q}” 找到 ${hits.length} 条相关结果`
-      : `未找到与“${q}”直接匹配的内容，您可联系工程师定制咨询。`;
-    searchGrid.innerHTML = "";
-    hits.slice(0, 18).forEach((h) => {
-      const el = document.createElement(h.href ? "a" : "button");
-      el.className = "search-hit";
-      if (h.href) { el.href = h.href; el.target = "_blank"; el.rel = "noopener noreferrer"; }
-      else { el.type = "button"; el.addEventListener("click", () => executeHit(h)); }
-      el.innerHTML = `<span class="search-hit-kind">${esc(h.kind)}</span><span class="search-hit-title">${esc(h.title)}</span><span class="search-hit-meta">${esc(h.meta)}</span>`;
-      searchGrid.append(el);
-    });
-  }
-
-  searchForm?.addEventListener("submit", (e) => { e.preventDefault(); runSearch(searchInput?.value || ""); });
-  searchClear?.addEventListener("click", () => {
-    if (searchInput) searchInput.value = "";
-    if (searchTray) searchTray.hidden = true;
-    searchInput?.focus();
-  });
-
-  /* ------------------------------------------------------------------------
-     Command Palette (⌘K / Ctrl+K)
-     ------------------------------------------------------------------------ */
-  const cmdDialog = document.getElementById("cmd-dialog");
-  const cmdInput = document.getElementById("cmd-input");
-  const cmdResults = document.getElementById("cmd-results");
-  let cmdHits = [];
-  let cmdActive = 0;
-
-  function renderCmdResults() {
-    if (!cmdResults) return;
-    cmdHits = queryIndex(cmdInput?.value || "").slice(0, 20);
-    cmdActive = 0;
-    if (!cmdHits.length) {
-      cmdResults.innerHTML = `<p style="padding:1rem;font-size:0.88rem;color:var(--ink-muted);">无匹配结果，请尝试型号（N619 / MN19 / MA19）或气体名（硫化氢 / 氨气）。</p>`;
-      return;
-    }
-    cmdResults.innerHTML = cmdHits.map((h, i) => `
-      <button type="button" role="option" aria-selected="${i === 0 ? "true" : "false"}" class="cmd-item${i === 0 ? " is-active" : ""}" data-cmd-idx="${i}">
-        <span class="cmd-kind">${esc(h.kind)}</span>
-        <span class="cmd-title">${esc(h.title)}</span>
-        <span class="cmd-meta">${esc(h.meta)}</span>
-      </button>
-    `).join("");
-  }
-
-  function openCmdPalette() {
-    if (!cmdDialog) return;
-    if (!cmdDialog.open) {
-      cmdDialog.showModal();
-      renderCmdResults();
-      cmdInput?.focus();
+  function initAboutBlocks() {
+    const aboutProse = document.getElementById("about-prose");
+    if (aboutProse) aboutProse.innerHTML = DATA.company.introParagraphs.slice(0, 3).map((p) => `<p>${esc(p)}</p>`).join("");
+    const aboutMission = document.getElementById("about-mission");
+    if (aboutMission) aboutMission.textContent = DATA.company.introParagraphs[3];
+    const sectorList = document.getElementById("sector-list");
+    if (sectorList) sectorList.innerHTML = DATA.company.sectors.map((s) => `<li class="sector-item">${esc(s)}</li>`).join("");
+    const pledgeGrid = document.getElementById("pledge-grid");
+    if (pledgeGrid) {
+      pledgeGrid.innerHTML = DATA.company.servicePledges.map((pl) => `
+        <article class="pledge-card">
+          <span class="pledge-num">${esc(pl.index)}</span>
+          <h3 class="pledge-title">${esc(pl.title)}</h3>
+          <p class="pledge-detail">${esc(pl.detail)}</p>
+        </article>
+      `).join("");
     }
   }
 
-  document.getElementById("cmd-open-btn")?.addEventListener("click", openCmdPalette);
-  document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      if (cmdDialog?.open) cmdDialog.close();
-      else openCmdPalette();
+  function initInquiryForm() {
+    const form = document.getElementById("inquiry-form");
+    const confirmDialog = document.getElementById("inquiry-confirm-dialog");
+    const confirmTextEl = document.getElementById("inq-confirm-text");
+    const mailtoBtn = document.getElementById("inq-mailto-btn");
+    const inqCopyBtn = document.getElementById("inq-copy-btn");
+    if (!form) return;
+
+    // Pre-fill from query string (?subject=...&content=...)
+    const qSubj = qs("subject");
+    const qBody = qs("content");
+    if (qSubj) {
+      const t = document.getElementById("inq-title");
+      if (t) t.value = qSubj;
     }
-  });
-
-  cmdInput?.addEventListener("input", renderCmdResults);
-  cmdInput?.addEventListener("keydown", (e) => {
-    if (!cmdHits.length) return;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      cmdActive = (cmdActive + (e.key === "ArrowDown" ? 1 : -1) + cmdHits.length) % cmdHits.length;
-      cmdResults?.querySelectorAll("[data-cmd-idx]").forEach((el, i) => {
-        el.classList.toggle("is-active", i === cmdActive);
-        el.setAttribute("aria-selected", i === cmdActive ? "true" : "false");
-        if (i === cmdActive) el.scrollIntoView({ block: "nearest" });
-      });
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const chosen = cmdHits[cmdActive];
-      cmdDialog?.close();
-      if (chosen) executeHit(chosen);
+    if (qBody) {
+      const c = document.getElementById("inq-content");
+      if (c) c.value = qBody;
     }
-  });
 
-  cmdResults?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-cmd-idx]");
-    if (!btn) return;
-    const chosen = cmdHits[Number(btn.dataset.cmdIdx)];
-    cmdDialog?.close();
-    if (chosen) executeHit(chosen);
-  });
-
-  /* ------------------------------------------------------------------------
-     Copy address
-     ------------------------------------------------------------------------ */
-  document.getElementById("copy-address-btn")?.addEventListener("click", () => {
-    copyText(DATA.company.address, "公司地址已复制");
-  });
-
-  /* ------------------------------------------------------------------------
-     Accessible Inquiry Form (:user-invalid + ARIA sync + static preview)
-     ------------------------------------------------------------------------ */
-  const form = document.getElementById("inquiry-form");
-  const confirmDialog = document.getElementById("inquiry-confirm-dialog");
-  const confirmTextEl = document.getElementById("inq-confirm-text");
-  const mailtoBtn = document.getElementById("inq-mailto-btn");
-  const inqCopyBtn = document.getElementById("inq-copy-btn");
-
-  if (form) {
     const announcer = document.createElement("div");
     announcer.setAttribute("aria-live", "polite");
     announcer.className = "visually-hidden";
@@ -1106,10 +647,10 @@
     let announceTimer = 0;
 
     const linkError = (el, shown) => {
-      const errorId = el.dataset.error;
-      if (!errorId) return;
-      const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== errorId);
-      if (shown) ids.push(errorId);
+      const errId = el.dataset.error;
+      if (!errId) return;
+      const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== errId);
+      if (shown) ids.push(errId);
       if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
       else el.removeAttribute("aria-describedby");
     };
@@ -1126,7 +667,6 @@
         el.classList.toggle("user-invalid-fallback", isInvalid);
         el.classList.toggle("user-valid-fallback", Boolean(st?.hasBlurred && el.validity.valid));
       }
-
       if (isInvalid) {
         if (announce && !announced.has(el) && el.dataset.error) {
           const err = document.getElementById(el.dataset.error);
@@ -1171,7 +711,6 @@
         });
       });
     });
-
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       let firstInvalid = null;
@@ -1179,17 +718,21 @@
         dirtyState.set(el, { hasInteracted: true, hasBlurred: true });
         if (!el.checkValidity()) {
           if (!firstInvalid) firstInvalid = el;
+          flagged.add(el);
           announced.add(el);
           if (!supportsUserInvalid) el.classList.add("user-invalid-fallback");
           el.setAttribute("aria-invalid", "true");
           linkError(el, true);
         } else {
+          flagged.delete(el);
+          announced.delete(el);
           el.classList.remove("user-invalid-fallback");
+          el.setAttribute("aria-invalid", "false");
+          linkError(el, false);
           syncAria(el, false);
         }
       });
       if (firstInvalid) { firstInvalid.focus(); return; }
-
       const fd = new FormData(form);
       const summary = [
         `留言标题：${fd.get("title") || ""}`,
@@ -1199,7 +742,6 @@
         `联系地址：${fd.get("address") || "未填写"}`,
         `留言内容：${fd.get("content") || "无补充说明"}`
       ].join("\n");
-
       if (confirmTextEl) confirmTextEl.textContent = summary;
       if (mailtoBtn) mailtoBtn.href = `mailto:${DATA.company.email}?subject=${encodeURIComponent(`[官网询价] ${fd.get("title") || ""}`)}&body=${encodeURIComponent(summary)}`;
       if (inqCopyBtn) inqCopyBtn.onclick = () => copyText(summary, "询价留言摘要已复制");
@@ -1208,20 +750,700 @@
   }
 
   /* ------------------------------------------------------------------------
-     Scrollspy Navigation Highlight
+     Page-Specific Initializers
      ------------------------------------------------------------------------ */
-  const navLinks = [...document.querySelectorAll('#site-menu a[href^="#"]')];
-  const sections = navLinks.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
-  if ("IntersectionObserver" in window && sections.length) {
-    const spy = new IntersectionObserver((entries) => {
-      const visible = entries.filter((en) => en.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (!visible.length) return;
-      const activeId = visible[0].target.id;
-      navLinks.forEach((a) => {
-        if (a.getAttribute("href") === `#${activeId}`) a.setAttribute("aria-current", "location");
-        else a.removeAttribute("aria-current");
+  if (PAGE === "home") {
+    // Hero Carousel
+    const heroTrack = document.getElementById("hero-track");
+    const heroMarkersWrap = document.getElementById("hero-markers");
+    const heroStatus = document.getElementById("hero-status");
+    if (heroTrack && heroMarkersWrap) {
+      const slides = [...heroTrack.querySelectorAll(".hero-slide")];
+      let settledIndex = 0;
+      let pendingTarget = null;
+      let scrollRaf = 0;
+      let settleTimer = 0;
+      const markers = slides.map((slide, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "carousel-marker";
+        btn.setAttribute("aria-label", slide.dataset.markerName || `第 ${i + 1} 项`);
+        btn.setAttribute("aria-current", i === 0 ? "true" : "false");
+        btn.addEventListener("click", () => goToSlide(i));
+        heroMarkersWrap.append(btn);
+        return btn;
       });
-    }, { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.25] });
-    sections.forEach((sec) => spy.observe(sec));
+      const nearestIndex = () => {
+        const center = heroTrack.scrollLeft + heroTrack.clientWidth / 2;
+        let best = 0, bestDist = Infinity;
+        slides.forEach((s, i) => {
+          const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - center);
+          if (d < bestDist) { bestDist = d; best = i; }
+        });
+        return best;
+      };
+      const updateMarkers = (idx) => markers.forEach((m, i) => m.setAttribute("aria-current", i === idx ? "true" : "false"));
+      const goToSlide = (idx) => {
+        const wrapped = (idx + slides.length) % slides.length;
+        pendingTarget = wrapped;
+        updateMarkers(wrapped);
+        heroTrack.scrollTo({ left: slides[wrapped].offsetLeft, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      };
+      const onSettle = () => {
+        const idx = nearestIndex();
+        pendingTarget = null;
+        updateMarkers(idx);
+        if (idx !== settledIndex) {
+          settledIndex = idx;
+          if (heroStatus) heroStatus.textContent = `当前显示第 ${idx + 1} 项，共 ${slides.length} 项：${slides[idx].querySelector(".hero-slide-title")?.textContent || ""}`;
+        }
+      };
+      heroTrack.addEventListener("scroll", () => {
+        if (pendingTarget === null && !scrollRaf) scrollRaf = requestAnimationFrame(() => { updateMarkers(nearestIndex()); scrollRaf = 0; });
+        if (!("onscrollend" in window)) { clearTimeout(settleTimer); settleTimer = window.setTimeout(onSettle, 140); }
+      }, { passive: true });
+      if ("onscrollend" in window) heroTrack.addEventListener("scrollend", onSettle);
+      document.querySelectorAll("[data-carousel-dir]").forEach((btn) => {
+        btn.addEventListener("click", () => goToSlide((pendingTarget !== null ? pendingTarget : nearestIndex()) + (btn.dataset.carouselDir === "next" ? 1 : -1)));
+      });
+    }
+
+    initCatalogSection("all");
+    initCasesGrid();
+    initCertsGrid();
+    initAboutBlocks();
+    initInquiryForm();
+
+    // Signal Topology
+    const archFlowEl = document.getElementById("arch-flow");
+    const archInspectorEl = document.getElementById("arch-inspector");
+    const renderArch = (nodeId) => {
+      const node = DATA.architectureNodes.find((n) => n.id === nodeId) || DATA.architectureNodes[0];
+      if (!node || !archInspectorEl) return;
+      archFlowEl?.querySelectorAll("[data-arch-node]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.archNode === node.id ? "true" : "false"));
+      const cta = node.productId
+        ? `<a class="btn btn-glow btn-sm" href="product.html?id=${esc(node.productId)}">查看关联型号详情页</a>`
+        : `<a class="btn btn-glow btn-sm" href="case.html?id=${esc(node.caseId)}">查看冷链联动案例</a>`;
+      archInspectorEl.innerHTML = `
+        <div style="display:grid;gap:0.75rem;">
+          <span class="arch-layer">${esc(node.layer)}</span>
+          <h3>${esc(node.title)}</h3>
+          <div class="arch-inspector-models">${esc(node.models)}</div>
+          <p>${esc(node.summary)}</p>
+          <ul class="arch-points">${node.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${cta}<button type="button" class="btn btn-glass btn-sm" data-inquire-subject="咨询系统架构节点：${esc(node.title)}">咨询集成方案</button></div>
+      `;
+    };
+    if (archFlowEl) {
+      archFlowEl.innerHTML = DATA.architectureNodes.map((n, i) => `
+        <button type="button" class="arch-node${i === DATA.architectureNodes.length - 1 ? " is-wide" : ""}" data-arch-node="${esc(n.id)}" aria-pressed="${i === 0 ? "true" : "false"}">
+          <span class="arch-layer">${esc(n.layer)}</span><span class="arch-node-title">${esc(n.title)}</span><span class="arch-node-models">${esc(n.models)}</span>
+        </button>
+      `).join("");
+      archFlowEl.addEventListener("click", (e) => { const b = e.target.closest("[data-arch-node]"); if (b) renderArch(b.dataset.archNode); });
+      renderArch(DATA.architectureNodes[0].id);
+    }
+
+    // Solutions preview (latest 10 linking directly to solution.html?id=...)
+    const solFiltersEl = document.getElementById("solution-filters");
+    const solGrid = document.getElementById("solution-grid");
+    const homeSols = (DB.solutionsFull.length ? DB.solutionsFull : DATA.solutions).slice(0, 10);
+    if (solFiltersEl) {
+      const tags = ["全部", ...new Set(homeSols.map((s) => s.tag))];
+      solFiltersEl.innerHTML = tags.map((t, i) => `<button type="button" class="chip-btn" data-sol-filter="${esc(t)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(t)}</button>`).join("");
+      solFiltersEl.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-sol-filter]");
+        if (!b) return;
+        const tag = b.dataset.solFilter;
+        solFiltersEl.querySelectorAll("[data-sol-filter]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        solGrid?.querySelectorAll(".solution-item").forEach((el) => { el.hidden = tag !== "全部" && el.dataset.solTag !== tag; });
+      });
+    }
+    if (solGrid) {
+      solGrid.innerHTML = homeSols.map((s) => `
+        <a class="solution-item" data-sol-tag="${esc(s.tag)}" href="solution.html?id=${esc(s.id || s.url)}">
+          <span class="sol-tag">${esc(s.tag)}</span>
+          <span class="sol-body"><span class="sol-title">${esc(s.title)}</span><span class="sol-date">${esc(s.date)}</span></span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ink-muted);"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      `).join("");
+    }
+
+    // News preview (links locally if full text exists!)
+    const renderPreviewNews = (elId, items) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = items.map((n) => {
+        const match = n.url.match(/news\/(\d+)\.html/);
+        const local = match ? DB.newsAll.find((x) => x.num === match[1] && x.hasFullText) : null;
+        const href = local ? `article.html?id=${esc(local.id)}` : esc(n.url);
+        const ext = local ? "" : ' target="_blank" rel="noopener noreferrer"';
+        return `<li><a class="news-link" href="${href}"${ext}><span>${esc(n.title)}</span><time class="news-date" datetime="${esc(n.date)}">${esc(n.date)}</time></a></li>`;
+      }).join("");
+    };
+    renderPreviewNews("news-industry", DATA.news.industry);
+    renderPreviewNews("news-selection", DATA.news.selection);
   }
+
+  if (PAGE === "products") {
+    initCatalogSection(qs("cat") || "all");
+    const vGrid = document.getElementById("variant-grid");
+    const vFilter = document.getElementById("variant-filter-input");
+    const vTabs = document.getElementById("variant-group-tabs");
+    let vGroup = "全部";
+    const renderVariants = () => {
+      if (!vGrid) return;
+      const q = (vFilter?.value || "").trim().toLowerCase();
+      const shown = DB.productVariants.filter((v) =>
+        (vGroup === "全部" || v.group === vGroup) &&
+        (!q || v.name.toLowerCase().includes(q) || v.group.toLowerCase().includes(q))
+      );
+      vGrid.innerHTML = shown.map((v) => `
+        <article class="variant-card">
+          <span class="variant-group">${esc(v.group)}${v.dup ? " · 重复命名" : ""}</span>
+          <h3 class="variant-name">${esc(v.name)}</h3>
+          <div class="variant-actions">
+            <a href="product.html?id=${esc(v.refProduct)}">参考主机参数</a>
+            <button type="button" class="btn btn-ghost btn-xs" style="min-block-size:24px;padding:0 0.35rem;" data-inquire-subject="询价单气型号：${esc(v.name)}">询价</button>
+            <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink-muted);">原站 →</a>
+          </div>
+        </article>
+      `).join("") || `<p class="field-hint">未找到匹配“${esc(q)}”的单气型号。</p>`;
+      const cntEl = document.getElementById("variant-count");
+      if (cntEl) cntEl.textContent = `当前显示 ${shown.length} / ${DB.productVariants.length} 项`;
+    };
+    if (vTabs) {
+      const groups = ["全部", "便携式单气系列", "在线式单气系列", "专项监测与分析仪"];
+      vTabs.innerHTML = groups.map((g, i) => `<button type="button" class="chip-btn" data-vg="${esc(g)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(g)}</button>`).join("");
+      vTabs.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-vg]");
+        if (!b) return;
+        vGroup = b.dataset.vg;
+        vTabs.querySelectorAll("[data-vg]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        renderVariants();
+      });
+    }
+    vFilter?.addEventListener("input", renderVariants);
+    renderVariants();
+  }
+
+  if (PAGE === "product") {
+    const pid = qs("id") || "pro-56";
+    const p = DATA.products.find((x) => x.id === pid) || DATA.products[0];
+    document.title = `${p.name}（${p.model}） | 厦门市芯世源科技有限公司`;
+    const heroTitle = document.getElementById("pdp-hero-title");
+    const heroSub = document.getElementById("pdp-hero-sub");
+    const bcName = document.getElementById("pdp-bc-name");
+    if (heroTitle) heroTitle.textContent = p.name;
+    if (heroSub) heroSub.textContent = `${p.subcategory || p.categoryLabel} · 型号 ${p.model} · ${p.deploymentLabel}`;
+    if (bcName) bcName.textContent = p.name;
+
+    const root = document.getElementById("pdp-root");
+    if (root) {
+      const featuresHTML = p.features.length ? `<section class="side-card" style="padding:1.5rem;"><h2 style="font-size:1.15rem;color:var(--navy);font-weight:800;">主要特点</h2><ul class="dialog-feature-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>` : "";
+      const waterTableHTML = p.waterTable ? `<div class="table-scroll"><table class="spec-table"><caption>MN19-MT 多参数传感器指标（自原官网参数图提取）</caption><thead><tr><th scope="col">监测参数</th><th scope="col">检测原理</th><th scope="col">检测范围</th><th scope="col">响应时间</th><th scope="col">MTBF</th></tr></thead><tbody>${p.waterTable.map((row) => `<tr><th scope="row">${esc(row[0])}</th><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${esc(row[4])}</td></tr>`).join("")}</tbody></table></div>` : "";
+      const diagramHTML = p.diagram ? `<figure class="diagram-figure"><picture><source type="image/webp" srcset="${esc(p.diagram.imgBase)}.webp"><img src="${esc(p.diagram.imgBase)}.${esc(p.diagram.imgExt)}" alt="${esc(p.diagram.caption)}" width="${p.diagram.w}" height="${p.diagram.h}" loading="lazy"></picture><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : "";
+      const related = DATA.products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 3);
+      const relatedAll = related.length ? related : DATA.products.filter((x) => x.id !== p.id).slice(0, 3);
+
+      root.innerHTML = `
+        <div class="pdp-layout">
+          <div class="pdp-stage">${pictureHTML(p, { lazy: false })}</div>
+          <div class="pdp-summary">
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+              <span class="cat-badge" data-cat="${esc(p.category)}">${esc(p.categoryLabel)}</span>
+              <span class="model-code">${esc(p.model)}</span>
+              <span class="tab-count">${esc(p.deploymentLabel)}</span>
+            </div>
+            <h2>产品简介</h2>
+            <p style="font-size:0.98rem;line-height:1.8;color:var(--ink-body);">${esc(p.description)}</p>
+            <div class="spec-pills">${p.highlights.map((h) => `<span class="spec-pill">${esc(h)}</span>`).join("")}</div>
+            <div class="pdp-actions">
+              <button type="button" class="btn btn-primary" data-inquire-subject="咨询 ${esc(p.name)}（${esc(p.model)}）">询价此型号</button>
+              <button type="button" class="btn btn-secondary" data-toggle-compare="${esc(p.id)}" data-cmp-label="+ 加入对比" aria-pressed="false">+ 加入对比</button>
+              <a class="btn btn-ghost" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">原站页面 →</a>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;gap:1.5rem;margin-block-start:2.5rem;">
+          ${featuresHTML}
+          ${waterTableHTML}
+          <div class="table-scroll"><table class="spec-table"><caption>完整技术参数表（摘录自原官网公开参数）</caption><tbody>${p.specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+          ${diagramHTML}
+        </div>
+        <section style="margin-block-start:3rem;">
+          <h2 class="section-title" style="font-size:1.45rem;margin-block-end:1.15rem;">相关仪器推荐</h2>
+          <div class="product-grid">${relatedAll.map(renderProductCard).join("")}</div>
+        </section>
+      `;
+    }
+  }
+
+  if (PAGE === "solutions") {
+    const filtersEl = document.getElementById("sol-page-filters");
+    const searchEl = document.getElementById("sol-page-search");
+    const gridEl = document.getElementById("sol-page-grid");
+    let activeTag = "全部";
+    const tags = ["全部", ...new Set(DB.solutionsFull.map((s) => s.tag))];
+    const renderSols = () => {
+      if (!gridEl) return;
+      const q = (searchEl?.value || "").trim().toLowerCase();
+      const shown = DB.solutionsFull.filter((s) =>
+        (activeTag === "全部" || s.tag === activeTag) &&
+        (!q || s.title.toLowerCase().includes(q) || s.summary.toLowerCase().includes(q) || s.tag.toLowerCase().includes(q))
+      );
+      gridEl.innerHTML = shown.map((s) => `
+        <article class="sol-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+            <span class="sol-tag">${esc(s.tag)}</span>
+            <span class="avail-badge is-local">站内全文 · ${s.body.length} 段</span>
+          </div>
+          <h3><a href="solution.html?id=${esc(s.id)}">${esc(s.title)}</a></h3>
+          <p>${esc(s.summary)}</p>
+          <div class="sol-card-foot">
+            <time class="mono" datetime="${esc(s.date)}">${esc(s.date)}</time>
+            <a class="btn btn-secondary btn-xs" href="solution.html?id=${esc(s.id)}">阅读完整方案 →</a>
+          </div>
+        </article>
+      `).join("") || `<p class="field-hint">未找到匹配“${esc(q)}”的解决方案。</p>`;
+    };
+    if (filtersEl) {
+      filtersEl.innerHTML = tags.map((t, i) => `<button type="button" class="chip-btn" data-sf="${esc(t)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(t)}</button>`).join("");
+      filtersEl.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-sf]");
+        if (!b) return;
+        activeTag = b.dataset.sf;
+        filtersEl.querySelectorAll("[data-sf]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        renderSols();
+      });
+    }
+    searchEl?.addEventListener("input", renderSols);
+    renderSols();
+  }
+
+  if (PAGE === "solution") {
+    const sid = qs("id") || DB.solutionsFull[0]?.id;
+    const idx = Math.max(0, DB.solutionsFull.findIndex((x) => x.id === sid || x.num === sid));
+    const s = DB.solutionsFull[idx];
+    if (s) {
+      document.title = `${s.title} | 行业解决方案 | 厦门市芯世源科技有限公司`;
+      const solTitle = document.getElementById("sol-hero-title");
+      const solSub = document.getElementById("sol-hero-sub");
+      const solBc = document.getElementById("sol-bc-name");
+      const solRoot = document.getElementById("sol-reader-root");
+      if (solTitle) solTitle.textContent = s.title;
+      if (solSub) solSub.textContent = `${s.tag} · 发布于 ${s.date} · 站内完整收录（${s.body.length} 段）`;
+      if (solBc) solBc.textContent = s.title;
+      const prev = DB.solutionsFull[idx - 1];
+      const next = DB.solutionsFull[idx + 1];
+      if (solRoot) solRoot.innerHTML = `
+        <div class="reader-layout">
+          <div>
+            <article class="reader-article">
+              <div class="reader-meta-bar">
+                <span class="sol-tag">${esc(s.tag)}</span>
+                <time class="mono" datetime="${esc(s.date)}">${esc(s.date)}</time>
+                <span class="avail-badge is-local">原官网完整正文</span>
+                <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="margin-inline-start:auto;">原站链接 →</a>
+              </div>
+              <div class="reader-prose">${renderProseParagraphs(s.body)}</div>
+            </article>
+            <nav class="prev-next-nav" aria-label="相邻方案">
+              ${prev ? `<a class="pn-card" href="solution.html?id=${esc(prev.id)}"><span class="pn-label">← 上一篇方案</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
+              ${next ? `<a class="pn-card" href="solution.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">下一篇方案 →</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
+            </nav>
+          </div>
+          <aside class="reader-sidebar">
+            <div class="side-card">
+              <h3>咨询同类解决方案</h3>
+              <p style="font-size:0.86rem;color:var(--ink-muted);">提供定制选型与现场监测集成支持（4000-777189，周一到周五）。</p>
+              <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="咨询方案：${esc(s.title)}">获取方案报价</button>
+              <a class="btn btn-secondary btn-sm" href="solutions.html">返回全部 20 篇方案</a>
+            </div>
+            <div class="side-card">
+              <h3>其他热门方案</h3>
+              <ul class="side-list">${DB.solutionsFull.filter((x) => x.id !== s.id).slice(0, 6).map((x) => `<li><a href="solution.html?id=${esc(x.id)}">${esc(x.title)}</a></li>`).join("")}</ul>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+  }
+
+  if (PAGE === "cases") { initCasesGrid(); }
+
+  if (PAGE === "case") {
+    const cid = qs("id") || "case-10";
+    const idx = Math.max(0, DATA.cases.findIndex((x) => x.id === cid));
+    const c = DATA.cases[idx];
+    const fullParas = DB.casesFull[c.id] || c.detail;
+    document.title = `${c.title} | 行业客户案例 | 厦门市芯世源科技有限公司`;
+    const caseTitle = document.getElementById("case-hero-title");
+    const caseSub = document.getElementById("case-hero-sub");
+    const caseBc = document.getElementById("case-bc-name");
+    const caseRoot = document.getElementById("case-reader-root");
+    if (caseTitle) caseTitle.textContent = c.title;
+    if (caseSub) caseSub.textContent = `${c.groupLabel} · ${c.gases}`;
+    if (caseBc) caseBc.textContent = c.title;
+    const prev = DATA.cases[idx - 1];
+    const next = DATA.cases[idx + 1];
+    if (caseRoot) caseRoot.innerHTML = `
+      <div class="reader-layout">
+        <div>
+          <article class="reader-article">
+            <div class="reader-meta-bar">
+              <span class="cat-badge">${esc(c.groupLabel)}</span>
+              <span>${esc(c.sceneNote)}</span>
+              <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="margin-inline-start:auto;">原站案例页 →</a>
+            </div>
+            <figure class="reader-cover">
+              ${pictureHTML(c, { lazy: false })}
+            </figure>
+            <div class="case-gases"><strong>监测因子：</strong>${esc(c.gases)}</div>
+            <div class="reader-prose">${renderProseParagraphs(fullParas)}</div>
+          </article>
+          <nav class="prev-next-nav" aria-label="相邻案例">
+            ${prev ? `<a class="pn-card" href="case.html?id=${esc(prev.id)}"><span class="pn-label">← 上一个案例</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
+            ${next ? `<a class="pn-card" href="case.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">下一个案例 →</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
+          </nav>
+        </div>
+        <aside class="reader-sidebar">
+          <div class="side-card">
+            <h3>定制同类监测方案</h3>
+            <p style="font-size:0.86rem;color:var(--ink-muted);">针对贵司工况推荐防爆、量程、传感器原理与报警联动配置。</p>
+            <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="咨询“${esc(c.title)}”同类方案">立即咨询</button>
+            <a class="btn btn-secondary btn-sm" href="cases.html">返回全部 9 个案例</a>
+          </div>
+          <div class="side-card">
+            <h3>全部行业案例</h3>
+            <ul class="side-list">${DATA.cases.filter((x) => x.id !== c.id).map((x) => `<li><a href="case.html?id=${esc(x.id)}">${esc(x.title)}</a></li>`).join("")}</ul>
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
+  if (PAGE === "news") {
+    const gridEl = document.getElementById("news-all-grid");
+    const searchEl = document.getElementById("news-search-input");
+    const tabsEl = document.getElementById("news-filter-tabs");
+    let mode = "all";
+    const renderNews = () => {
+      if (!gridEl) return;
+      const q = (searchEl?.value || "").trim().toLowerCase();
+      const shown = DB.newsAll.filter((n) => {
+        if (mode === "full" && !n.hasFullText) return false;
+        if (mode === "industry" && n.category !== "行业动态") return false;
+        if (mode === "selection" && n.category !== "选型知识") return false;
+        if (q && !n.title.toLowerCase().includes(q) && !(n.summary || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      gridEl.innerHTML = shown.map((n) => {
+        const href = n.hasFullText ? `article.html?id=${esc(n.id)}` : esc(n.url);
+        const ext = n.hasFullText ? "" : ' target="_blank" rel="noopener noreferrer"';
+        return `
+          <article class="news-entry">
+            <div>
+              <div class="news-entry-top" style="margin-block-end:0.45rem;">
+                <span class="cat-badge" data-cat="${n.category === "选型知识" ? "water" : "gas"}">${esc(n.category)}</span>
+                <span class="avail-badge ${n.hasFullText ? "is-local" : "is-ext"}">${n.hasFullText ? "站内全文" : "原站文章"}</span>
+              </div>
+              <h3 style="margin:0;"><a class="news-entry-title" href="${href}"${ext}>${esc(n.title)}</a></h3>
+              ${n.summary ? `<p class="news-entry-sum" style="margin-block-start:0.4rem;">${esc(n.summary)}</p>` : ""}
+            </div>
+            <div class="news-entry-foot">
+              <span class="mono">${n.date || "历史档案"}</span>
+              <a href="${href}"${ext} style="font-weight:600;text-decoration:none;">${n.hasFullText ? "站内阅读 →" : "前往原站 →"}</a>
+            </div>
+          </article>
+        `;
+      }).join("") || `<p class="field-hint">未找到匹配“${esc(q)}”的资讯文章。</p>`;
+      const cnt = document.getElementById("news-count");
+      if (cnt) cnt.textContent = `当前显示 ${shown.length} / ${DB.newsAll.length} 篇`;
+    };
+    tabsEl?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-nf]");
+      if (!b) return;
+      mode = b.dataset.nf;
+      tabsEl.querySelectorAll("[data-nf]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      renderNews();
+    });
+    searchEl?.addEventListener("input", renderNews);
+    renderNews();
+  }
+
+  if (PAGE === "article") {
+    const fullList = DB.newsAll.filter((x) => x.hasFullText);
+    const aid = qs("id") || fullList[0]?.id;
+    const idx = Math.max(0, fullList.findIndex((x) => x.id === aid || x.num === aid));
+    const a = fullList[idx];
+    if (a) {
+      document.title = `${a.title} | 新闻与知识 | 厦门市芯世源科技有限公司`;
+      const artTitle = document.getElementById("art-hero-title");
+      const artSub = document.getElementById("art-hero-sub");
+      const artBc = document.getElementById("art-bc-name");
+      const artRoot = document.getElementById("art-reader-root");
+      if (artTitle) artTitle.textContent = a.title;
+      if (artSub) artSub.textContent = `${a.category}${a.date ? ` · ${a.date}` : ""} · 站内完整收录`;
+      if (artBc) artBc.textContent = a.title;
+      const prev = fullList[idx - 1];
+      const next = fullList[idx + 1];
+      if (artRoot) artRoot.innerHTML = `
+        <div class="reader-layout">
+          <div>
+            <article class="reader-article">
+              <div class="reader-meta-bar">
+                <span class="cat-badge">${esc(a.category)}</span>
+                ${a.date ? `<time class="mono" datetime="${esc(a.date)}">${esc(a.date)}</time>` : ""}
+                <span class="avail-badge is-local">站内全文</span>
+                <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="margin-inline-start:auto;">原站链接 →</a>
+              </div>
+              <div class="reader-prose">${renderProseParagraphs(a.body)}</div>
+            </article>
+            <nav class="prev-next-nav" aria-label="相邻文章">
+              ${prev ? `<a class="pn-card" href="article.html?id=${esc(prev.id)}"><span class="pn-label">← 上一篇</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
+              ${next ? `<a class="pn-card" href="article.html?id=${esc(next.id)}" style="text-align:end;"><span class="pn-label">下一篇 →</span><span class="pn-title">${esc(next.title)}</span></a>` : `<div></div>`}
+            </nav>
+          </div>
+          <aside class="reader-sidebar">
+            <div class="side-card">
+              <h3>技术选型咨询</h3>
+              <p style="font-size:0.86rem;color:var(--ink-muted);">需要仪器选型、量程定制或防爆等级确认？联系 4000-777189。</p>
+              <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="选型咨询：${esc(a.title)}">咨询工程师</button>
+              <a class="btn btn-secondary btn-sm" href="news.html">返回全部 57 篇文章</a>
+            </div>
+            <div class="side-card">
+              <h3>其他站内全文</h3>
+              <ul class="side-list">${fullList.filter((x) => x.id !== a.id).slice(0, 6).map((x) => `<li><a href="article.html?id=${esc(x.id)}">${esc(x.title)}</a></li>`).join("")}</ul>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+  }
+
+  if (PAGE === "about") {
+    initAboutBlocks();
+    initCertsGrid();
+  }
+
+  if (PAGE === "contact") {
+    initInquiryForm();
+  }
+
+  if (PAGE === "sitemap") {
+    const root = document.getElementById("sitemap-root");
+    if (root) {
+      root.innerHTML = `
+        <div class="sitemap-card">
+          <h2>核心栏目页面</h2>
+          <ul>
+            <li><a href="index.html">网站首页</a></li>
+            <li><a href="products.html">产品中心（10 款主机 + 97 款单气定制目录）</a></li>
+            <li><a href="solutions.html">行业解决方案中心（20 篇站内全文）</a></li>
+            <li><a href="cases.html">行业客户案例（9 个完整案例）</a></li>
+            <li><a href="news.html">新闻中心与选型知识（57 篇索引 / 17 篇全文）</a></li>
+            <li><a href="about.html">关于我们与资质认证</a></li>
+            <li><a href="contact.html">联系我们与在线留言</a></li>
+            <li><a href="sitemap.xml">XML 站点地图（sitemap.xml）</a></li>
+          </ul>
+        </div>
+        <div class="sitemap-card">
+          <h2>10 款核心在展产品</h2>
+          <ul>${DATA.products.map((p) => `<li><a href="product.html?id=${esc(p.id)}">${esc(p.name)}（${esc(p.model)}）</a></li>`).join("")}</ul>
+        </div>
+        <div class="sitemap-card">
+          <h2>9 个行业客户案例</h2>
+          <ul>${DATA.cases.map((c) => `<li><a href="case.html?id=${esc(c.id)}">${esc(c.title)}</a></li>`).join("")}</ul>
+        </div>
+        <div class="sitemap-card">
+          <h2>20 篇完整解决方案</h2>
+          <ul>${DB.solutionsFull.map((s) => `<li><a href="solution.html?id=${esc(s.id)}">${esc(s.title)}</a></li>`).join("")}</ul>
+        </div>
+        <div class="sitemap-card">
+          <h2>站内全文资讯（${DB.newsAll.filter((x) => x.hasFullText).length} 篇）</h2>
+          <ul>${DB.newsAll.filter((x) => x.hasFullText).map((n) => `<li><a href="article.html?id=${esc(n.id)}">${esc(n.title)}</a></li>`).join("")}</ul>
+        </div>
+        <div class="sitemap-card">
+          <h2>原站目录参考（16 项水质细分）</h2>
+          <ul>${DATA.waterSubcategories.map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.name)} →</a></li>`).join("")}</ul>
+        </div>
+      `;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Global Event Delegation
+     ------------------------------------------------------------------------ */
+  const searchInput = document.getElementById("site-search-input");
+  document.addEventListener("click", (e) => {
+    const prodBtn = e.target.closest("[data-open-product]");
+    if (prodBtn) return openProductModal(prodBtn.dataset.openProduct);
+    const certBtn = e.target.closest("[data-open-cert]");
+    if (certBtn) return openCertModal(certBtn.dataset.openCert);
+    const cmpBtn = e.target.closest("[data-toggle-compare]");
+    if (cmpBtn) return toggleCompare(cmpBtn.dataset.toggleCompare);
+    const rmCmp = e.target.closest("[data-remove-compare]");
+    if (rmCmp) return toggleCompare(rmCmp.dataset.removeCompare);
+    const inqBtn = e.target.closest("[data-inquire-subject]");
+    if (inqBtn) return goInquiry(inqBtn.dataset.inquireSubject);
+    const qsBtn = e.target.closest("[data-quick-search]");
+    if (qsBtn && searchInput) {
+      searchInput.value = qsBtn.dataset.quickSearch;
+      runSearch(qsBtn.dataset.quickSearch);
+    }
+  });
+
+  document.getElementById("copy-address-btn")?.addEventListener("click", () => copyText(DATA.company.address, "公司地址已复制"));
+
+  /* ------------------------------------------------------------------------
+     Global Search Engine (all 10 products, 97 variants, 44 gases, 9 cases,
+     20 solutions, 57 news entries, 2 certs, and all 8 main pages)
+     ------------------------------------------------------------------------ */
+  function queryIndex(raw) {
+    const q = String(raw || "").trim().toLowerCase();
+    const hits = [];
+    const navPages = [
+      { kind: "页面", title: "产品中心（10 款主机 + 97 单气型号）", meta: "products.html", href: "products.html" },
+      { kind: "页面", title: "行业解决方案（20 篇站内全文）", meta: "solutions.html", href: "solutions.html" },
+      { kind: "页面", title: "行业客户案例（9 大行业）", meta: "cases.html", href: "cases.html" },
+      { kind: "页面", title: "新闻中心与选型知识（57 篇）", meta: "news.html", href: "news.html" },
+      { kind: "页面", title: "关于我们与资质认证", meta: "about.html", href: "about.html" },
+      { kind: "页面", title: "联系我们与在线留言", meta: "contact.html", href: "contact.html" },
+      { kind: "页面", title: "完整网站地图", meta: "sitemap.html", href: "sitemap.html" }
+    ];
+    if (!q) {
+      navPages.forEach((p) => hits.push(p));
+      DATA.products.slice(0, 5).forEach((p) => hits.push({ kind: "产品", title: `${p.name}（${p.model}）`, meta: p.categoryLabel, href: `product.html?id=${p.id}` }));
+      return hits;
+    }
+    DATA.products.forEach((p) => {
+      if (`${p.name} ${p.model} ${p.categoryLabel} ${p.subcategory} ${p.summary} ${p.description} ${p.specs.flat().join(" ")}`.toLowerCase().includes(q)) {
+        hits.push({ kind: "产品", title: `${p.name}（${p.model}）`, meta: p.categoryLabel, href: `product.html?id=${p.id}` });
+      }
+    });
+    DB.productVariants.forEach((v) => {
+      if (v.name.toLowerCase().includes(q)) hits.push({ kind: "单气型号", title: v.name, meta: v.group, href: `product.html?id=${v.refProduct}` });
+    });
+    Object.entries(DATA.detectableGases).forEach(([group, gases]) => {
+      gases.forEach((g) => {
+        if (g.toLowerCase().includes(q)) hits.push({ kind: "气体", title: g, meta: `${group} · 点击询价`, gas: g });
+      });
+    });
+    DATA.cases.forEach((c) => {
+      if (`${c.title} ${c.gases} ${c.summary}`.toLowerCase().includes(q)) hits.push({ kind: "案例", title: c.title, meta: c.groupLabel, href: `case.html?id=${c.id}` });
+    });
+    DB.solutionsFull.forEach((s) => {
+      if (`${s.title} ${s.tag} ${s.summary}`.toLowerCase().includes(q)) hits.push({ kind: "方案", title: s.title, meta: `${s.tag} · ${s.date}`, href: `solution.html?id=${s.id}` });
+    });
+    DATA.certifications.forEach((c) => {
+      if (`${c.title} ${c.certNo} ${c.marking} ${c.issuer}`.toLowerCase().includes(q)) hits.push({ kind: "证书", title: c.title, meta: c.certNo, href: "about.html#certifications" });
+    });
+    DB.newsAll.forEach((n) => {
+      if (n.title.toLowerCase().includes(q)) {
+        hits.push({ kind: n.hasFullText ? "全文" : "资讯", title: n.title, meta: n.date || n.category, href: n.hasFullText ? `article.html?id=${n.id}` : n.url, ext: !n.hasFullText });
+      }
+    });
+    navPages.forEach((p) => { if (p.title.toLowerCase().includes(q)) hits.push(p); });
+    return hits;
+  }
+
+  function executeHit(h) {
+    if (h.gas) return goInquiry(`咨询检测气体：${h.gas}`);
+    if (h.ext) window.open(h.href, "_blank", "noopener,noreferrer");
+    else if (h.href) window.location.href = h.href;
+  }
+
+  const searchForm = document.getElementById("site-search-form");
+  const searchTray = document.getElementById("search-results");
+  const searchSummary = document.getElementById("search-results-summary");
+  const searchGrid = document.getElementById("search-results-grid");
+  const searchClear = document.getElementById("search-clear-btn");
+
+  function runSearch(raw) {
+    const q = String(raw || "").trim();
+    if (!q || !searchTray || !searchGrid || !searchSummary) { if (searchTray) searchTray.hidden = true; return; }
+    const hits = queryIndex(q);
+    searchTray.hidden = false;
+    searchSummary.textContent = hits.length ? `“${q}” 找到 ${hits.length} 条结果（展示前 18 条）` : `未找到与“${q}”匹配的内容。`;
+    searchGrid.innerHTML = "";
+    hits.slice(0, 18).forEach((h) => {
+      const el = document.createElement(h.gas ? "button" : "a");
+      el.className = "search-hit";
+      if (h.gas) { el.type = "button"; el.addEventListener("click", () => executeHit(h)); }
+      else { el.href = h.href; if (h.ext) { el.target = "_blank"; el.rel = "noopener noreferrer"; } }
+      el.innerHTML = `<span class="search-hit-kind">${esc(h.kind)}</span><span class="search-hit-title">${esc(h.title)}</span><span class="search-hit-meta">${esc(h.meta)}</span>`;
+      searchGrid.append(el);
+    });
+  }
+
+  searchForm?.addEventListener("submit", (e) => { e.preventDefault(); runSearch(searchInput?.value || ""); });
+  searchClear?.addEventListener("click", () => { if (searchInput) searchInput.value = ""; if (searchTray) searchTray.hidden = true; searchInput?.focus(); });
+
+  /* Command Palette (⌘K) */
+  const cmdDialog = document.getElementById("cmd-dialog");
+  const cmdInput = document.getElementById("cmd-input");
+  const cmdResults = document.getElementById("cmd-results");
+  let cmdHits = [];
+  let cmdActive = 0;
+
+  function renderCmdResults() {
+    if (!cmdResults) return;
+    cmdHits = queryIndex(cmdInput?.value || "").slice(0, 24);
+    cmdActive = 0;
+    if (!cmdHits.length) {
+      cmdResults.innerHTML = `<p style="padding:1rem;font-size:0.88rem;color:var(--ink-muted);">无匹配结果，请尝试型号（N619 / MN19 / MA19）或气体名（硫化氢 / 氨气）。</p>`;
+      return;
+    }
+    cmdResults.innerHTML = cmdHits.map((h, i) => `
+      <button type="button" role="option" aria-selected="${i === 0 ? "true" : "false"}" class="cmd-item${i === 0 ? " is-active" : ""}" data-cmd-idx="${i}">
+        <span class="cmd-kind">${esc(h.kind)}</span>
+        <span class="cmd-title">${esc(h.title)}</span>
+        <span class="cmd-meta">${esc(h.meta)}</span>
+      </button>
+    `).join("");
+  }
+  function openCmdPalette() {
+    if (!cmdDialog || cmdDialog.open) return;
+    cmdDialog.showModal();
+    renderCmdResults();
+    cmdInput?.focus();
+  }
+  document.getElementById("cmd-open-btn")?.addEventListener("click", openCmdPalette);
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (cmdDialog?.open) cmdDialog.close();
+      else openCmdPalette();
+    }
+  });
+  cmdInput?.addEventListener("input", renderCmdResults);
+  cmdInput?.addEventListener("keydown", (e) => {
+    if (!cmdHits.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      cmdActive = (cmdActive + (e.key === "ArrowDown" ? 1 : -1) + cmdHits.length) % cmdHits.length;
+      cmdResults?.querySelectorAll("[data-cmd-idx]").forEach((el, i) => {
+        el.classList.toggle("is-active", i === cmdActive);
+        el.setAttribute("aria-selected", i === cmdActive ? "true" : "false");
+        if (i === cmdActive) el.scrollIntoView({ block: "nearest" });
+      });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const chosen = cmdHits[cmdActive];
+      cmdDialog?.close();
+      if (chosen) executeHit(chosen);
+    }
+  });
+  cmdResults?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cmd-idx]");
+    if (!b) return;
+    const chosen = cmdHits[Number(b.dataset.cmdIdx)];
+    cmdDialog?.close();
+    if (chosen) executeHit(chosen);
+  });
+
+  // Sync persisted compare dock on load
+  syncCompareUI();
 })();
