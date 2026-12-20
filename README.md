@@ -19,7 +19,7 @@ Open `http://127.0.0.1:8765/`.
 - `product.html?id=...` — Dynamic product detail page (specs table, features, `MN19-MT` 9-row water-quality table extracted from the original spec PNG, internal diagrams, compare toggle, and inquiry pre-fill).
 - `solutions.html` & `solution.html?id=...` — Filterable directory and full-text reader for all **20** industry solutions with sidebars and prev/next navigation.
 - `cases.html` & `case.html?id=...` — Filterable showcase and full-text reader for all **9** industry cases (4 authentic site photos + 5 replacement documentary scene images marked `场景示意图`).
-- `news.html` & `article.html?id=...` — Complete **57**-article archive from `sitemap.html`: **17** articles include full local text (`站内全文`) in `article.html`; **40** indexed entries link directly to their original `xmxsykj.com` URLs (`原站文章`).
+- `news.html` & `article.html?id=...` — Complete **57**-article archive: **17** articles include full local text (`站内全文`) in `article.html`; **40** indexed entries (`目录索引`) stay inside `article.html` with verified title/category metadata and a direct inquiry option for requesting technical documentation (zero external redirects to the old website).
 - `about.html` — Verified company profile, scope, qualifications, and scanned certificates.
 - `contact.html` — Contact info, hotline (`4000-777189`), WeChat QR, and static inquiry form supporting `?subject=...&content=...` pre-fill from any product, solution, case, or article page.
 - `sitemap.html`, `sitemap.xml`, `robots.txt`, `404.html` — Human-readable HTML sitemap, XML sitemap, crawler policy, and fallback error page.
@@ -34,8 +34,8 @@ Open `http://127.0.0.1:8765/`.
 
 ## Transparency & Open Items for Site Owner
 
-- **Inquiry form:** Static preview only — submission opens a copyable summary dialog with a `mailto:208014933@qq.com` link and a direct link to `http://xmxsykj.com/index.php/feedback/`. Connect a backend endpoint or CMS before production deployment.
-- **Origin crawl coverage:** The original site returned HTTP `403` during archival after 51 subpages were captured, so crawling stopped respectfully without retrying or bypassing limits. As a result, 17 of 57 news articles are stored with full local text while the remaining 40 remain indexed with direct links to `xmxsykj.com`.
+- **Inquiry form:** Static preview only — submission opens a copyable summary dialog with a `mailto:208014933@qq.com` link and hotline (`4000-777189`). No outbound links send visitors back to `http://xmxsykj.com/`. Connect a backend endpoint or CMS before production deployment.
+- **Origin crawl coverage:** The original site returned HTTP `403` during archival after 51 subpages were captured, so crawling stopped respectfully without retrying or bypassing limits. As a result, 17 of 57 news articles include full local text while the remaining 40 are presented internally as `目录索引` entries with an option to request technical documentation from engineers.
 - **Certificate dates (verbatim from scans):** `CNEx22.5122X` (`Ex db IIC T6 Gb`, `IP66`) is valid `2022-10-12` to `2027-10-11`; `NH-201633647` (Guangzhou Metrology, `N619-H2-2`) lists `2022-08-24` to `2023-08-23` and is labeled as a historical record.
 - **Original site discrepancies preserved/flagged:**
   - Hero banner text `NMT/NA-101` vs. product photo `AMT/YB-101`.

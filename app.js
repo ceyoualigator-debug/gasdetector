@@ -341,7 +341,8 @@
     if (!c || !certDialog) return;
     document.getElementById("cert-dialog-title").textContent = c.title;
     document.getElementById("cert-dialog-no").textContent = `证书编号：${c.certNo}`;
-    document.getElementById("cert-orig-link").href = c.url;
+    const certOrigLink = document.getElementById("cert-orig-link");
+    if (certOrigLink) certOrigLink.href = `${c.imgBase}.${c.imgExt}`;
     document.getElementById("cert-dialog-body").innerHTML = `
       ${pictureHTML(c, { lazy: false, cls: "cert-full-img" })}
       <div class="table-scroll">
@@ -529,7 +530,7 @@
 
     const waterSubEl = document.getElementById("water-subcats");
     if (waterSubEl) {
-      waterSubEl.innerHTML = DATA.waterSubcategories.map((item) => `<a class="chip-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>`).join("");
+      waterSubEl.innerHTML = DATA.waterSubcategories.map((item) => `<button type="button" class="chip-btn" data-inquire-subject="咨询水质仪器：${esc(item.name)}">${esc(item.name)}</button>`).join("");
     }
   }
 
@@ -553,7 +554,7 @@
           </dl>
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-block-start:0.2rem;">
             <button type="button" class="btn btn-secondary btn-sm" data-open-cert="${esc(c.id)}">查看高清原件</button>
-            <a class="btn btn-ghost btn-sm" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">原站页面 →</a>
+            <a class="btn btn-ghost btn-sm" href="${esc(c.imgBase)}.${esc(c.imgExt)}" target="_blank" rel="noopener noreferrer">打开高清扫描件 →</a>
           </div>
         </div>
       </article>
@@ -862,7 +863,7 @@
     }
     if (solGrid) {
       solGrid.innerHTML = homeSols.map((s) => `
-        <a class="solution-item" data-sol-tag="${esc(s.tag)}" href="solution.html?id=${esc(s.id || s.url)}">
+        <a class="solution-item" data-sol-tag="${esc(s.tag)}" href="solution.html?id=${esc(s.id || "sol-211")}">
           <span class="sol-tag">${esc(s.tag)}</span>
           <span class="sol-body"><span class="sol-title">${esc(s.title)}</span><span class="sol-date">${esc(s.date)}</span></span>
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ink-muted);"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
@@ -870,16 +871,15 @@
       `).join("");
     }
 
-    // News preview (links locally if full text exists!)
+    // News preview (always routes internally to article.html)
     const renderPreviewNews = (elId, items) => {
       const el = document.getElementById(elId);
       if (!el) return;
       el.innerHTML = items.map((n) => {
         const match = n.url.match(/news\/(\d+)\.html/);
-        const local = match ? DB.newsAll.find((x) => x.num === match[1] && x.hasFullText) : null;
-        const href = local ? `article.html?id=${esc(local.id)}` : esc(n.url);
-        const ext = local ? "" : ' target="_blank" rel="noopener noreferrer"';
-        return `<li><a class="news-link" href="${href}"${ext}><span>${esc(n.title)}</span><time class="news-date" datetime="${esc(n.date)}">${esc(n.date)}</time></a></li>`;
+        const local = match ? DB.newsAll.find((x) => x.num === match[1]) : null;
+        const href = local ? `article.html?id=${esc(local.id)}` : `news.html`;
+        return `<li><a class="news-link" href="${href}"><span>${esc(n.title)}</span><time class="news-date" datetime="${esc(n.date)}">${esc(n.date)}</time></a></li>`;
       }).join("");
     };
     renderPreviewNews("news-industry", DATA.news.industry);
@@ -906,7 +906,6 @@
           <div class="variant-actions">
             <a href="product.html?id=${esc(v.refProduct)}">参考主机参数</a>
             <button type="button" class="btn btn-ghost btn-xs" style="min-block-size:24px;padding:0 0.35rem;" data-inquire-subject="询价单气型号：${esc(v.name)}">询价</button>
-            <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink-muted);">原站 →</a>
           </div>
         </article>
       `).join("") || `<p class="field-hint">未找到匹配“${esc(q)}”的单气型号。</p>`;
@@ -962,7 +961,7 @@
             <div class="pdp-actions">
               <button type="button" class="btn btn-primary" data-inquire-subject="咨询 ${esc(p.name)}（${esc(p.model)}）">询价此型号</button>
               <button type="button" class="btn btn-secondary" data-toggle-compare="${esc(p.id)}" data-cmp-label="+ 加入对比" aria-pressed="false">+ 加入对比</button>
-              <a class="btn btn-ghost" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">原站页面 →</a>
+              <a class="btn btn-ghost" href="products.html">返回产品中心</a>
             </div>
           </div>
         </div>
@@ -1044,8 +1043,7 @@
               <div class="reader-meta-bar">
                 <span class="sol-tag">${esc(s.tag)}</span>
                 <time class="mono" datetime="${esc(s.date)}">${esc(s.date)}</time>
-                <span class="avail-badge is-local">原官网完整正文</span>
-                <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="margin-inline-start:auto;">原站链接 →</a>
+                <span class="avail-badge is-local">站内完整正文</span>
               </div>
               <div class="reader-prose">${renderProseParagraphs(s.body)}</div>
             </article>
@@ -1095,7 +1093,6 @@
             <div class="reader-meta-bar">
               <span class="cat-badge">${esc(c.groupLabel)}</span>
               <span>${esc(c.sceneNote)}</span>
-              <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="margin-inline-start:auto;">原站案例页 →</a>
             </div>
             <figure class="reader-cover">
               ${pictureHTML(c, { lazy: false })}
@@ -1140,21 +1137,20 @@
         return true;
       });
       gridEl.innerHTML = shown.map((n) => {
-        const href = n.hasFullText ? `article.html?id=${esc(n.id)}` : esc(n.url);
-        const ext = n.hasFullText ? "" : ' target="_blank" rel="noopener noreferrer"';
+        const href = `article.html?id=${esc(n.id)}`;
         return `
           <article class="news-entry">
             <div>
               <div class="news-entry-top" style="margin-block-end:0.45rem;">
                 <span class="cat-badge" data-cat="${n.category === "选型知识" ? "water" : "gas"}">${esc(n.category)}</span>
-                <span class="avail-badge ${n.hasFullText ? "is-local" : "is-ext"}">${n.hasFullText ? "站内全文" : "原站文章"}</span>
+                <span class="avail-badge ${n.hasFullText ? "is-local" : "is-ext"}">${n.hasFullText ? "站内全文" : "目录索引"}</span>
               </div>
-              <h3 style="margin:0;"><a class="news-entry-title" href="${href}"${ext}>${esc(n.title)}</a></h3>
+              <h3 style="margin:0;"><a class="news-entry-title" href="${href}">${esc(n.title)}</a></h3>
               ${n.summary ? `<p class="news-entry-sum" style="margin-block-start:0.4rem;">${esc(n.summary)}</p>` : ""}
             </div>
             <div class="news-entry-foot">
               <span class="mono">${n.date || "历史档案"}</span>
-              <a href="${href}"${ext} style="font-weight:600;text-decoration:none;">${n.hasFullText ? "站内阅读 →" : "前往原站 →"}</a>
+              <a href="${href}" style="font-weight:600;text-decoration:none;">${n.hasFullText ? "站内阅读 →" : "查看说明 →"}</a>
             </div>
           </article>
         `;
@@ -1176,8 +1172,8 @@
   if (PAGE === "article") {
     const fullList = DB.newsAll.filter((x) => x.hasFullText);
     const aid = qs("id") || fullList[0]?.id;
-    const idx = Math.max(0, fullList.findIndex((x) => x.id === aid || x.num === aid));
-    const a = fullList[idx];
+    const allIdx = Math.max(0, DB.newsAll.findIndex((x) => x.id === aid || x.num === aid));
+    const a = DB.newsAll[allIdx];
     if (a) {
       document.title = `${a.title} | 新闻与知识 | 厦门市芯世源科技有限公司`;
       const artTitle = document.getElementById("art-hero-title");
@@ -1185,10 +1181,23 @@
       const artBc = document.getElementById("art-bc-name");
       const artRoot = document.getElementById("art-reader-root");
       if (artTitle) artTitle.textContent = a.title;
-      if (artSub) artSub.textContent = `${a.category}${a.date ? ` · ${a.date}` : ""} · 站内完整收录`;
+      if (artSub) artSub.textContent = a.hasFullText
+        ? `${a.category}${a.date ? ` · ${a.date}` : ""} · 站内完整收录`
+        : `${a.category}${a.date ? ` · ${a.date}` : ""} · 站内目录索引（正文暂未归档）`;
       if (artBc) artBc.textContent = a.title;
-      const prev = fullList[idx - 1];
-      const next = fullList[idx + 1];
+      const list = a.hasFullText ? fullList : DB.newsAll;
+      const idx = Math.max(0, list.findIndex((x) => x.id === a.id));
+      const prev = list[idx - 1];
+      const next = list[idx + 1];
+      const articleBodyHTML = a.hasFullText
+        ? `<div class="reader-prose">${renderProseParagraphs(a.body)}</div>`
+        : `<div class="reader-prose">
+             <p class="preview-notice">该条目标题已收录自公司选型知识与新闻目录，站内完整图文正文暂未归档。如需了解“<strong>${esc(a.title)}</strong>”相关的检测原理、量程选型或应用方案，请直接联系我们的技术工程师获取资料。</p>
+             <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-block-start:1rem;">
+               <button type="button" class="btn btn-primary btn-sm" data-inquire-subject="索取技术资料：${esc(a.title)}">向工程师索取该主题资料</button>
+               <a class="btn btn-secondary btn-sm" href="news.html">浏览 17 篇站内全文</a>
+             </div>
+           </div>`;
       if (artRoot) artRoot.innerHTML = `
         <div class="reader-layout">
           <div>
@@ -1196,10 +1205,9 @@
               <div class="reader-meta-bar">
                 <span class="cat-badge">${esc(a.category)}</span>
                 ${a.date ? `<time class="mono" datetime="${esc(a.date)}">${esc(a.date)}</time>` : ""}
-                <span class="avail-badge is-local">站内全文</span>
-                <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="margin-inline-start:auto;">原站链接 →</a>
+                <span class="avail-badge ${a.hasFullText ? "is-local" : "is-ext"}">${a.hasFullText ? "站内全文" : "目录索引"}</span>
               </div>
-              <div class="reader-prose">${renderProseParagraphs(a.body)}</div>
+              ${articleBodyHTML}
             </article>
             <nav class="prev-next-nav" aria-label="相邻文章">
               ${prev ? `<a class="pn-card" href="article.html?id=${esc(prev.id)}"><span class="pn-label">← 上一篇</span><span class="pn-title">${esc(prev.title)}</span></a>` : `<div></div>`}
@@ -1266,8 +1274,8 @@
           <ul>${DB.newsAll.filter((x) => x.hasFullText).map((n) => `<li><a href="article.html?id=${esc(n.id)}">${esc(n.title)}</a></li>`).join("")}</ul>
         </div>
         <div class="sitemap-card">
-          <h2>原站目录参考（16 项水质细分）</h2>
-          <ul>${DATA.waterSubcategories.map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.name)} →</a></li>`).join("")}</ul>
+          <h2>16 项水质监测细分目录</h2>
+          <ul>${DATA.waterSubcategories.map((w) => `<li><a href="contact.html?subject=${encodeURIComponent("咨询水质仪器：" + w.name)}">${esc(w.name)} →</a></li>`).join("")}</ul>
         </div>
       `;
     }
@@ -1342,7 +1350,7 @@
     });
     DB.newsAll.forEach((n) => {
       if (n.title.toLowerCase().includes(q)) {
-        hits.push({ kind: n.hasFullText ? "全文" : "资讯", title: n.title, meta: n.date || n.category, href: n.hasFullText ? `article.html?id=${n.id}` : n.url, ext: !n.hasFullText });
+        hits.push({ kind: n.hasFullText ? "全文" : "目录", title: n.title, meta: n.date || n.category, href: `article.html?id=${n.id}`, ext: false });
       }
     });
     navPages.forEach((p) => { if (p.title.toLowerCase().includes(q)) hits.push(p); });
