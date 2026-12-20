@@ -308,6 +308,8 @@ button { cursor: pointer; }
 .brand-divider { inline-size: 1px; block-size: 24px; background: var(--line); display: none; }
 .brand-name { font-size: 0.9rem; font-weight: 700; color: var(--navy); white-space: nowrap; display: none; }
 @media (min-width: 1240px) { .brand-divider, .brand-name { display: inline-block; } }
+.site-header.is-compact-brand .brand-divider,
+.site-header.is-compact-brand .brand-name { display: none; }
 
 .header-actions { display: flex; align-items: center; gap: 0.5rem; flex: none; }
 

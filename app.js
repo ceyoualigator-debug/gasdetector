@@ -103,10 +103,16 @@
     let wasOpen = false;
     try { wasOpen = !isWide && siteMenu.matches(":popover-open"); } catch { /* ignore */ }
     header.classList.add("is-measuring", "is-wide");
+    header.classList.remove("is-compact-brand");
     siteMenu.removeAttribute("popover");
-    const fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
+    let fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
     if (!fits) {
-      header.classList.remove("is-wide");
+      // Hide redundant long brand text first so all 7 nav links stay inline on desktop
+      header.classList.add("is-compact-brand");
+      fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
+    }
+    if (!fits) {
+      header.classList.remove("is-wide", "is-compact-brand");
       siteMenu.setAttribute("popover", "auto");
       if (wasOpen) try { siteMenu.showPopover?.(); } catch { /* ignore */ }
     }
@@ -118,6 +124,7 @@
     ro.observe(header);
     if (siteMenu) ro.observe(siteMenu);
   }
+  document.fonts?.ready?.then(() => syncHeaderLayout(true));
   window.addEventListener("load", () => syncHeaderLayout(true));
   syncHeaderLayout(true);
 
