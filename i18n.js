@@ -459,6 +459,7 @@
   }
 
   function wireLanguageToggle() {
+    document.querySelectorAll(".lang-switch").forEach((el) => el.setAttribute("translate", "no"));
     document.querySelectorAll("[data-lang-switch]").forEach((btn) => {
       const target = btn.dataset.langSwitch;
       btn.setAttribute("aria-pressed", target === DETECTED ? "true" : "false");

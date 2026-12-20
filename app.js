@@ -94,35 +94,36 @@
   const siteMenu = document.getElementById("site-menu");
   let lastHeaderWidth = 0;
 
+  const desktopNavMq = window.matchMedia("(min-width: 920px)");
+
   function syncHeaderLayout(force = false) {
     if (!header || !headerInner || !siteMenu) return;
+    if (desktopNavMq.matches) {
+      header.classList.add("is-measuring", "is-wide");
+      header.classList.remove("is-compact-brand");
+      siteMenu.removeAttribute("popover");
+      if (headerInner.scrollWidth > headerInner.clientWidth + 1) {
+        header.classList.add("is-compact-brand");
+      }
+      requestAnimationFrame(() => header.classList.remove("is-measuring"));
+      return;
+    }
     const width = header.clientWidth;
-    const isWide = header.classList.contains("is-wide");
-    if (!force && !isWide && width <= lastHeaderWidth && lastHeaderWidth !== 0) return;
+    if (!force && width === lastHeaderWidth && !header.classList.contains("is-wide")) return;
     lastHeaderWidth = width;
-    let wasOpen = false;
-    try { wasOpen = !isWide && siteMenu.matches(":popover-open"); } catch { /* ignore */ }
-    header.classList.add("is-measuring", "is-wide");
-    header.classList.remove("is-compact-brand");
-    siteMenu.removeAttribute("popover");
-    let fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
-    if (!fits) {
-      // Hide redundant long brand text first so all 7 nav links stay inline on desktop
-      header.classList.add("is-compact-brand");
-      fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
-    }
-    if (!fits) {
-      header.classList.remove("is-wide", "is-compact-brand");
-      siteMenu.setAttribute("popover", "auto");
-      if (wasOpen) try { siteMenu.showPopover?.(); } catch { /* ignore */ }
-    }
-    requestAnimationFrame(() => header.classList.remove("is-measuring"));
+    header.classList.remove("is-wide", "is-compact-brand");
+    siteMenu.setAttribute("popover", "auto");
   }
 
+  desktopNavMq.addEventListener?.("change", () => syncHeaderLayout(true));
   if (header && "ResizeObserver" in window) {
     const ro = new ResizeObserver(() => syncHeaderLayout(false));
     ro.observe(header);
     if (siteMenu) ro.observe(siteMenu);
+    const brandEl = header.querySelector(".brand");
+    const actionsEl = header.querySelector(".header-actions");
+    if (brandEl) ro.observe(brandEl);
+    if (actionsEl) ro.observe(actionsEl);
   }
   document.fonts?.ready?.then(() => syncHeaderLayout(true));
   window.addEventListener("load", () => syncHeaderLayout(true));
